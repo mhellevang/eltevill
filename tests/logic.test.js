@@ -42,6 +42,15 @@ test('deigvekt følger emner eller panneareal', () => {
   assert.equal(L.doughGrams(state({ style: 'pan', count: 2 })), 1200);
 });
 
+test('valgt melmengde styrer deigvekten', () => {
+  const s = state({ style: 'pan', count: 1, flourGrams: 350 });
+  const r = L.computeRecipe(s);
+  assert.equal(r.flour, 350);
+  near(r.flour + r.water + r.salt + r.oil + r.yeast, r.dough, 1e-9);
+  near(r.doughEach, r.dough, 1e-9);
+  assert.equal(r.yeastPct, L.computeRecipe({ ...s, flourGrams: null }).yeastPct);
+});
+
 test('ferskgjær er tre ganger tørrgjær', () => {
   near(L.computeRecipe(state({ leaven: 'fresh' })).yeastPct, 3 * L.computeRecipe(state()).yeastPct, 1e-12);
 });

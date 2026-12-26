@@ -65,6 +65,7 @@
     panWidthCm: 30,
     gramsPerCm2: 0.5,
     hydration: null,
+    flourGrams: null,
     leaven: 'dry',
     roomTempC: 21,
     waterTempC: 14,
@@ -161,10 +162,12 @@
     const hydration = hydrationPct(state);
     const dryYeastPct = yeastPct(effectiveHours(risePhases(state), expectedDoughTempC(state)));
     const leavenPct = state.leaven === 'fresh' ? dryYeastPct * FRESH_PER_DRY : dryYeastPct;
-    const dough = doughGrams(state);
-    const flour = dough / (1 + (hydration + saltPct + oilPct + leavenPct) / 100);
+    const doughPerFlour = 1 + (hydration + saltPct + oilPct + leavenPct) / 100;
+    const flour = state.flourGrams ?? doughGrams(state) / doughPerFlour;
+    const dough = flour * doughPerFlour;
     return {
       dough,
+      doughEach: dough / state.count,
       flour,
       hydration,
       water: flour * hydration / 100,

@@ -1,0 +1,83 @@
+/* Felles for Eltevill og Eltefritt. Hver app setter bare --brand og --brand-strong. */
+:root {
+  --paper: #ffffff;
+  --ink: #1c2330;
+  --ink-soft: #566072;
+  --line: #d5dae2;
+  --field: #eef1f5;
+  --on-brand: #ffffff;
+  --dough: #f8e7bd;
+  --dough-edge: #dfb872;
+  --check: 26px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1a202b;
+    --ink: #eef1f6;
+    --ink-soft: #aab4c4;
+    --line: #3a4455;
+    --field: #273040;
+    --on-brand: #1a202b;
+    --dough: #ecd6a4;
+    --dough-edge: #b98d47;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.5 'Familjen Grotesk', system-ui, sans-serif;
+}
+
+h1 {
+  margin: 0;
+  color: var(--brand-strong);
+  font: 400 clamp(2.75rem, 6vw, 4rem)/1 'Bagel Fat One', 'Familjen Grotesk', system-ui, sans-serif;
+}
+
+h2 { margin: 0 0 1.25rem; font-size: 1.5rem; line-height: 1.2; }
+p { margin: 0; }
+[hidden] { display: none !important; }
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.cloth {
+  --thread: color-mix(in srgb, var(--brand) 48%, transparent);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(90deg, var(--thread) 50%, transparent 50%),
+    linear-gradient(var(--thread) 50%, transparent 50%);
+  background-size: calc(var(--check) * 2) calc(var(--check) * 2);
+}
+
+.label { background: var(--paper); border: 3px solid var(--brand-strong); padding: 1.5rem; }
+
+.choices { display: flex; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; }
+.choices label { flex: 1; position: relative; cursor: pointer; }
+.choices label + label { border-left: 2px solid var(--ink); }
+.choices input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.choices span {
+  display: grid; place-items: center; height: 100%; min-height: 46px;
+  padding: .35rem .4rem; text-align: center; line-height: 1.15; font-weight: 500;
+}
+.choices label:hover span { background: var(--field); }
+.choices input:checked + span { background: var(--brand-strong); color: var(--on-brand); font-weight: 700; }
+.choices input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: -6px; }
+
+.stepper { display: flex; align-items: center; }
+.stepper button {
+  width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--field); color: var(--ink); font: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer;
+}
+.stepper button:hover { background: var(--line); }
+input[type="number"] {
+  width: 4.25rem; height: 44px; border: 0; background: none; color: var(--ink);
+  font: 700 1.25rem/1 'Familjen Grotesk', system-ui, sans-serif;
+  text-align: center; font-variant-numeric: tabular-nums; appearance: textfield; -moz-appearance: textfield;
+}
+input[type="number"]::-webkit-inner-spin-button { appearance: none; }
+input:invalid { color: var(--brand-strong); text-decoration: underline wavy; }

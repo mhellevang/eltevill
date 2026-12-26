@@ -2,7 +2,11 @@
 
 Pizzadeig, med eller uten elting. Søsterapp til Eltefritt.
 
-Foreløpig finnes bare beregningsmodellen (`src/logic.js`), ikke grensesnittet.
+Åpne `index.html` i en nettleser. Ingen byggesteg.
+
+- `src/logic.js`: beregningsmodellen
+- `src/app.js`: grensesnittet
+- `src/tema.css`: tema ment å deles med Eltefritt, der hver app setter egen farge
 
 ```
 npm test
