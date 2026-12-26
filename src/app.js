@@ -256,4 +256,5 @@
 
   render();
   setInterval(render, 60000);
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
 })();
