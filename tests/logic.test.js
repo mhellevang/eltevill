@@ -1,0 +1,87 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const L = require('../src/logic.js');
+const yeastTable = require('./gjaertabell.js');
+
+const state = overrides => ({ ...L.DEFAULTS, ...overrides });
+const near = (actual, expected, tolerance) =>
+  assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} er ikke ${expected} ± ${tolerance}`);
+const withinFactor = (actual, expected, factor) =>
+  assert.ok(actual / expected < factor && expected / actual < factor, `${actual} mot ${expected}`);
+
+test('gjærmodellen treffer hele kildetabellen innenfor 25 %', () => {
+  assert.equal(yeastTable.length, 95);
+  for (const { tempC, hours, pct } of yeastTable) {
+    withinFactor(L.yeastPct(hours * L.fermentationFactor(tempC)), pct, 1.25);
+  }
+});
+
+test('Wilfas 48-timers deig: 0,25 % ferskgjær', () => {
+  const r = L.computeRecipe(state({ rise: 'cold', leaven: 'fresh', oven: 'pizzaOven', hydration: 67, coldHours: 48, temperHours: 4.5 }));
+  withinFactor(r.yeastPct, 0.25, 1.5);
+});
+
+test('Oonis deig ved 18 °C: 0,7 g tørrgjær til 1200 g mel', () => {
+  const r = L.computeRecipe(state({ roomTempC: 18, bulkHours: { long: 19 }, proofHours: { long: 5.5 } }));
+  withinFactor(r.yeastPct, 0.7 / 12, 2);
+});
+
+test('ingrediensene summerer til ønsket deigvekt', () => {
+  for (const style of ['neapolitan', 'pan']) {
+    for (const leaven of ['dry', 'fresh']) {
+      const r = L.computeRecipe(state({ style, leaven }));
+      near(r.flour + r.water + r.salt + r.oil + r.yeast, r.dough, 1e-9);
+    }
+  }
+});
+
+test('deigvekt følger emner eller panneareal', () => {
+  assert.equal(L.doughGrams(state({ count: 3, ballGrams: 260 })), 780);
+  assert.equal(L.doughGrams(state({ style: 'pan', count: 2 })), 1200);
+});
+
+test('ferskgjær er tre ganger tørrgjær', () => {
+  near(L.computeRecipe(state({ leaven: 'fresh' })).yeastPct, 3 * L.computeRecipe(state()).yeastPct, 1e-12);
+});
+
+test('hydrering foreslås fra stil og ovn, men kan overstyres', () => {
+  assert.ok(L.computeRecipe(state({ oven: 'pizzaOven' })).hydration < L.computeRecipe(state({ oven: 'steel' })).hydration);
+  assert.equal(L.computeRecipe(state({ hydration: 72 })).hydration, 72);
+});
+
+test('kaldt vann gir mer gjær i eltefri deig, og mest ved kort heving', () => {
+  const ratio = rise => {
+    const pct = waterTempC => L.computeRecipe(state({ method: 'noKnead', rise, waterTempC })).yeastPct;
+    return pct(7) / pct(21);
+  };
+  assert.ok(ratio('long') > 1);
+  assert.ok(ratio('short') > ratio('long'));
+});
+
+test('vanntemperaturen påvirker ikke eltet deig', () => {
+  assert.equal(L.computeRecipe(state({ waterTempC: 7 })).yeast, L.computeRecipe(state({ waterTempC: 14 })).yeast);
+});
+
+test('fasene arver deigtemperaturen fra fasen før', () => {
+  const bulk = { hours: 1, ambientC: 21, tau: 2.5 };
+  const fridge = { hours: 24, ambientC: 6, tau: 3 };
+  const together = L.effectiveHours([bulk, fridge], 21);
+  near(together, 1 + L.effectiveHours([fridge], 21), 1e-9);
+  assert.ok(together > 1 + 24 * L.fermentationFactor(6));
+});
+
+test('målt deigtemperatur justerer bulkhevingen', () => {
+  for (const rise of ['short', 'long', 'cold']) {
+    const s = state({ rise });
+    near(L.adjustedBulkHours(s, L.expectedDoughTempC(s)), s.bulkHours[rise], 1e-6);
+    assert.ok(L.adjustedBulkHours(s, 26) < s.bulkHours[rise]);
+    assert.ok(L.adjustedBulkHours(s, 20) > s.bulkHours[rise]);
+  }
+});
+
+test('eltefri med kort heving gir advarsel', () => {
+  assert.deepEqual(L.warnings(state({ method: 'noKnead', rise: 'short' })), ['noKneadShortRise']);
+  assert.deepEqual(L.warnings(state({ method: 'noKnead', rise: 'long' })), []);
+});

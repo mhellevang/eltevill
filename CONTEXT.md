@@ -1,0 +1,69 @@
+# Eltevill
+
+Kalkulator for pizzadeig, med eller uten elting. Brukeren velger stil, metode,
+heving og ovn, og appen regner ut oppskriften. Ordlista under er appens språk.
+Bruk disse ordene i kode, tekst og samtale. Søsterappen er Eltefritt, og felles
+begreper betyr det samme begge steder.
+
+## Valgene
+
+**Stil** (`style`):
+Hva deigen skal bli: Napoletansk (tynn bunn, formet for hånd) eller Langpanne
+(tykkere bunn, stekt i panne).
+
+**Metode** (`method`):
+Hvordan glutenet utvikles: Eltefri, For hånd eller Kjøkkenmaskin.
+_Unngå_: hevemetode, det er et begrep i Eltefritt
+
+**Heving** (`rise`):
+Kort eller Lang på romtemperatur, eller Kald i kjøleskap.
+
+**Ovn** (`oven`):
+Stekeovn, Stål/stein eller Pizzaovn. Bestemmer steking og foreslått hydrering.
+
+## Mengde
+
+**Emne**:
+Deigen til én napoletansk pizza, oppgitt i gram.
+_Unngå_: deigball, bolle
+
+**Tykkelse**:
+Gram deig per cm² panne. Bestemmer deigvekten for Langpanne.
+
+**Deigvekt**:
+Ferdig deig, alle ingredienser medregnet. Utgangspunktet for oppskriften, mel
+regnes ut fra den.
+
+## Fasene
+
+Bland eller elt, bulkheving, forming, etterheving, steking.
+
+**Bulkheving**:
+Første heving, hele deigen samlet, på romtemperatur.
+
+**Etterheving**:
+Hevingen etter forming. På romtemperatur i Kort og Lang, i kjøleskap i Kald.
+
+**Temperering**:
+Tiden emnene står på romtemperatur mellom kjøleskap og steking.
+
+## Tid og temperatur
+
+**Vanntemperatur**:
+Temperaturen fra springen. Et faktum brukeren oppgir, ikke noe appen ber om å
+få endret. Påvirker bare Eltefri.
+
+**Deigtemperatur**:
+Temperaturen når deigen er ferdig blandet eller eltet. Utledet for Eltefri,
+målt eller antatt 24 °C for eltet deig.
+
+**Eltegrense**:
+26 °C. Stopp eltingen her selv om deigen kunne vært eltet mer. Er deigen glatt
+og elastisk før det, er den ferdig.
+
+**Effektive timer**:
+Klokketimer omregnet til timer ved 21 °C.
+
+**Hevebudsjett**:
+Effektive timer planen er verdt. Bestemmer gjærmengden. Etter at gjæren er i
+deigen ligger budsjettet fast, og bulkhevingen justeres i stedet.
