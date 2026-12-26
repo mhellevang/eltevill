@@ -25,6 +25,10 @@
   };
 
   const state = load();
+  if (state.anchor && L.bakePlan(state, Date.now()).bake < Date.now()) {
+    state.anchor = null;
+    state.measuredTempC = null;
+  }
 
   const getPath = path => path.split('.').reduce((value, key) => value[key], state);
   const setPath = (path, value) => {
@@ -38,6 +42,17 @@
   const plain = value => value.toLocaleString('nb-NO', { maximumFractionDigits: 2 });
   const grams = value => `${number(value)} g`;
   const smallGrams = value => (value < 0.05 ? 'under 0,1 g' : `${number(value, 1)} g`);
+  const dayStart = ms => new Date(ms).setHours(0, 0, 0, 0);
+  const clock = ms => {
+    const days = Math.round((dayStart(ms) - dayStart(Date.now())) / 864e5);
+    const day = { '-1': 'i går', 0: 'i dag', 1: 'i morgen' }[days] ||
+      new Date(ms).toLocaleDateString('nb-NO', { weekday: 'long', ...(Math.abs(days) > 6 && { day: 'numeric', month: 'long' }) });
+    return `${day} ${new Date(ms).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' })}`;
+  };
+  const inputTime = ms => {
+    const date = new Date(ms);
+    return new Date(ms - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  };
   const duration = hours => {
     const minutes = Math.round(hours * 12) * 5;
     const h = Math.floor(minutes / 60);
@@ -99,34 +114,35 @@
     return ['Elt i kjøkkenmaskin', `Start med halve vannet og spe på resten. Elt i 12–14 minutter, til deigen er glatt og kan strekkes tynt. Stopp senest ved ${L.MAX_KNEADED_TEMP_C} °C.`];
   }
 
-  function steps(recipe) {
+  function steps(recipe, plan) {
     const pan = state.style === 'pan';
     const cold = state.rise === 'cold';
-    const [bulk, second, temper] = L.risePhases(state);
+    const [bulk, second, temper] = L.actualPhases(state);
     const each = grams(recipe.doughEach);
     const divide = state.count === 1 ? 'Form deigen til en stram kule.' : `Del i ${state.count} emner på ${each} og form dem til stramme kuler.`;
     const intoPan = 'Legg deigen i oljet panne og trekk den utover. Trekker den seg sammen, la den hvile litt og prøv igjen.';
     const { tempC, minMinutes, maxMinutes } = recipe.baking;
     return [
-      mixStep(),
+      [...mixStep(), plan.start],
       ...(bulk.hours ? [[`Hev i ${duration(bulk.hours)}`, `Tildekket, ved ${state.roomTempC} °C.`]] : []),
-      ['Form', pan && !cold ? `${state.count === 1 ? '' : `Del i ${state.count} på ${each}. `}${intoPan}` : divide],
+      ['Form', pan && !cold ? `${state.count === 1 ? '' : `Del i ${state.count} på ${each}. `}${intoPan}` : divide, plan.shape],
       cold
         ? [`Kaldhev i ${duration(second.hours)}`, `Tildekket i kjøleskapet, ved ${state.fridgeTempC} °C.`]
         : [`Etterhev i ${duration(second.hours)}`, `Tildekket, ved ${state.roomTempC} °C.`],
-      ...(cold ? [[`Ta ut ${duration(temper.hours)} før steking`, pan ? intoPan : 'La emnene stå tildekket på benken.']] : []),
-      ['Stek', `${tempC} °C i ${minMinutes}–${maxMinutes} minutter.${pan ? '' : ' Strekk emnene ut for hånd, uten kjevle.'}`]
+      ...(cold ? [[`Ta ut ${duration(temper.hours)} før steking`, pan ? intoPan : 'La emnene stå tildekket på benken.', plan.temper]] : []),
+      ['Stek', `${tempC} °C i ${minMinutes}–${maxMinutes} minutter.${pan ? '' : ' Strekk emnene ut for hånd, uten kjevle.'}`, plan.bake]
     ];
   }
 
   function renderMeasurement() {
+    const measured = state.measuredTempC;
     const input = $('#measured');
+    if (input !== document.activeElement) input.value = measured ?? '';
     $('#expected').textContent = `Planen regner med ${number(L.expectedDoughTempC(state))} °C`;
     let text = '';
-    if (input.value && input.checkValidity()) {
-      const measured = input.valueAsNumber;
+    if (measured != null) {
       const planned = L.risePhases(state)[0].hours;
-      const adjusted = L.adjustedBulkHours(state, measured);
+      const adjusted = L.actualPhases(state)[0].hours;
       text = Math.abs(adjusted - planned) < 1 / 12
         ? 'Hold deg til planen.'
         : `Form deigen etter ${duration(adjusted)} i stedet for ${duration(planned)}.`;
@@ -146,6 +162,19 @@
     return getPath(path);
   }
 
+  function renderPlan(recipe, plan) {
+    $$('[data-edge]').forEach(input => {
+      if (input !== document.activeElement) input.value = inputTime(plan[input.dataset.edge]);
+    });
+    const late = state.anchor?.edge === 'bake' && plan.start < Date.now();
+    $('#late').hidden = !late;
+    $('#late').textContent = late
+      ? `Planen startet ${clock(plan.start)}. Er du ikke i gang, velg senere steking eller kortere heving.` : '';
+    $('#plan-reset').hidden = !state.anchor;
+    $('#steps').innerHTML = steps(recipe, plan).map(([title, body, time]) =>
+      `<li>${time ? `<time>${clock(time)}</time>` : ''}<strong>${title}</strong>${body}</li>`).join('');
+  }
+
   function render() {
     const recipe = L.computeRecipe(state);
     const active = new Set([state.style, state.method, state.rise]);
@@ -159,7 +188,7 @@
     $('#hydration-note').textContent = `Forslag for valgt ovn: ${min}–${max} %.`;
     $('#hydration-reset').hidden = state.hydration == null;
     $('#warning').hidden = !L.warnings(state).includes('noKneadShortRise');
-    $('#steps').innerHTML = steps(recipe).map(([title, body]) => `<li><strong>${title}</strong>${body}</li>`).join('');
+    renderPlan(recipe, L.bakePlan(state, Date.now()));
     $('#flour-reset').hidden = state.flourGrams == null;
     $('#flour-reset').textContent = state.style === 'pan'
       ? `Tilbake til ${plain(state.gramsPerCm2)} g deig per cm²`
@@ -175,6 +204,19 @@
       state[target.name] = target.value;
       if (target.name === 'style' || target.name === 'oven') state.hydration = null;
       if (target.name === 'style') state.flourGrams = null;
+    } else if (target.dataset.edge) {
+      if (!target.checkValidity()) return;
+      state.anchor = { edge: target.dataset.edge, time: new Date(target.value).getTime() };
+      // Ny steketid er en ny plan, og målingen hørte til den forrige deigen.
+      if (target.dataset.edge === 'bake') state.measuredTempC = null;
+    } else if (target.id === 'measured') {
+      if (!target.checkValidity()) return;
+      state.measuredTempC = target.value ? target.valueAsNumber : null;
+      // Målingen tas når deigen er blandet, så uten valgt tid startet vi nettopp.
+      if (!state.anchor && target.value) {
+        const { start, mixed } = L.bakePlan(state, Date.now());
+        state.anchor = { edge: 'start', time: Date.now() - (mixed - start) };
+      }
     } else if (target.dataset.path) {
       if (!target.checkValidity()) return;
       setPath(target.dataset.path, target.valueAsNumber);
@@ -184,13 +226,17 @@
   });
 
   document.addEventListener('focusout', ({ target }) => {
-    if (target.dataset.path) setTimeout(render);
+    if (target.matches('input')) setTimeout(render);
   });
 
   document.addEventListener('click', ({ target }) => {
     const button = target.closest('button');
     if (!button) return;
-    if (button.id === 'flour-reset') {
+    if (button.id === 'plan-reset') {
+      state.anchor = null;
+      state.measuredTempC = null;
+      render();
+    } else if (button.id === 'flour-reset') {
       state.flourGrams = null;
       render();
     } else if (button.id === 'hydration-reset') {
@@ -209,4 +255,5 @@
   });
 
   render();
+  setInterval(render, 60000);
 })();

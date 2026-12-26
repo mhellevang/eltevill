@@ -46,5 +46,5 @@ Deigtemperaturen glir mot omgivelsene gjennom fasene (Newtons avkjøling).
 - **Lang heving.** Oonis oppskrift har 0,058 % tørrgjær, modellen gir 0,034 %.
 - **Avkjølingstakten** er overtatt fra Eltefritt, og er et anslag for brøddeig.
   Små emner kjøles raskere.
-- **Uten kilde:** steking i vanlig stekeovn, langpanne på stål, hydrering i
+- **Uten kilde:** tiden til blanding og elting i bakeplanen, steking i vanlig stekeovn, langpanne på stål, hydrering i
   langpanne og standardtidene for kort heving.

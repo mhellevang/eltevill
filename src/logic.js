@@ -23,6 +23,11 @@
   const MAX_KNEADED_TEMP_C = 26;
   const EXPECTED_KNEADED_TEMP_C = 24;
 
+  // Anslag, uten kilde. Tar med at ingrediensene skal veies opp.
+  const MIX_MINUTES = { noKnead: 10, hand: 25, mixer: 25 };
+
+  const HOUR_MS = 60 * 60 * 1000;
+
   const STYLES = {
     neapolitan: { saltPct: 2.8, oilPct: 0 },
     pan: { saltPct: 2.2, oilPct: 2.5 }
@@ -73,7 +78,9 @@
     bulkHours: { short: 4, long: 20, cold: 1 },
     proofHours: { short: 2, long: 4 },
     coldHours: 48,
-    temperHours: 4
+    temperHours: 4,
+    measuredTempC: null,
+    anchor: null
   };
 
   function fermentationFactor(tempC) {
@@ -150,6 +157,33 @@
     return high;
   }
 
+  function actualPhases(state) {
+    const [bulk, ...rest] = risePhases(state);
+    if (state.measuredTempC == null) return [bulk, ...rest];
+    return [{ ...bulk, hours: adjustedBulkHours(state, state.measuredTempC) }, ...rest];
+  }
+
+  // state.anchor er { edge: 'start' | 'bake', time: ms }, eller null for start nå.
+  // Starten regnes fra den planlagte hevingen. En målt deigtemperatur kommer
+  // etter start, og kan derfor bare flytte det som gjenstår.
+  function bakePlan(state, now) {
+    const mix = MIX_MINUTES[state.method] / 60;
+    const { edge, time } = state.anchor || { edge: 'start', time: now };
+    const planned = mix + risePhases(state).reduce((sum, phase) => sum + phase.hours, 0);
+    const start = edge === 'bake' ? time - planned * HOUR_MS : time;
+    const [bulk, second, temper] = actualPhases(state);
+    const mixed = start + mix * HOUR_MS;
+    const shape = mixed + bulk.hours * HOUR_MS;
+    const afterSecond = shape + second.hours * HOUR_MS;
+    return {
+      start,
+      mixed,
+      shape,
+      temper: temper ? afterSecond : null,
+      bake: afterSecond + (temper ? temper.hours * HOUR_MS : 0)
+    };
+  }
+
   function doughGrams(state) {
     const each = state.style === 'pan'
       ? state.panLengthCm * state.panWidthCm * state.gramsPerCm2
@@ -186,7 +220,7 @@
   const api = {
     DEFAULTS, MAX_KNEADED_TEMP_C, EXPECTED_KNEADED_TEMP_C,
     fermentationFactor, yeastPct, hydrationRange, mixedDoughTempC, expectedDoughTempC,
-    risePhases, effectiveHours, adjustedBulkHours, doughGrams, computeRecipe, warnings
+    risePhases, actualPhases, effectiveHours, adjustedBulkHours, bakePlan, doughGrams, computeRecipe, warnings
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

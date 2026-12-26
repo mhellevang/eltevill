@@ -132,7 +132,17 @@
     </section>
 
     <section>
-      <h2>Slik gjør du</h2>
+      <h2>Bakeplanen</h2>
+      <div class="row">
+        <label for="start">Start</label>
+        <input type="datetime-local" id="start" data-edge="start" required>
+      </div>
+      <div class="row">
+        <label for="bake">Klar til steking</label>
+        <input type="datetime-local" id="bake" data-edge="bake" required>
+      </div>
+      <p class="warning" id="late" hidden></p>
+      <button type="button" class="link" id="plan-reset">Start på nytt fra nå</button>
       <ol id="steps"></ol>
       <div class="measure">
         <label for="measured">Målt deigtemperatur etter blanding<small id="expected"></small></label>

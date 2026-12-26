@@ -90,6 +90,38 @@ test('målt deigtemperatur justerer bulkhevingen', () => {
   }
 });
 
+const HOUR = 60 * 60 * 1000;
+const NOW = Date.UTC(2026, 0, 10, 12);
+
+test('bakeplanen starter nå uten anker, med stegene i rekkefølge', () => {
+  const plan = L.bakePlan(state({ rise: 'cold' }), NOW);
+  assert.equal(plan.start, NOW);
+  assert.equal(plan.temper - plan.shape, 48 * HOUR);
+  assert.equal(plan.bake - plan.temper, 4 * HOUR);
+  assert.ok(plan.start < plan.mixed && plan.mixed < plan.shape);
+  assert.equal(L.bakePlan(state(), NOW).temper, null);
+});
+
+test('start og steking er to ender av samme plan', () => {
+  for (const rise of ['short', 'long', 'cold']) {
+    const fromStart = L.bakePlan(state({ rise, anchor: { edge: 'start', time: NOW } }), 0);
+    const fromBake = L.bakePlan(state({ rise, anchor: { edge: 'bake', time: fromStart.bake } }), 0);
+    near(fromBake.start, NOW, 1);
+    near(fromBake.bake, fromStart.bake, 1);
+  }
+});
+
+test('målt deigtemperatur flytter resten av planen, ikke starten', () => {
+  for (const edge of ['start', 'bake']) {
+    const s = state({ anchor: { edge, time: NOW } });
+    const planned = L.bakePlan(s, 0);
+    const warm = L.bakePlan({ ...s, measuredTempC: 26 }, 0);
+    assert.equal(warm.start, planned.start);
+    assert.ok(warm.shape < planned.shape);
+    near(planned.bake - warm.bake, planned.shape - warm.shape, 1);
+  }
+});
+
 test('eltefri med kort heving gir advarsel', () => {
   assert.deepEqual(L.warnings(state({ method: 'noKnead', rise: 'short' })), ['noKneadShortRise']);
   assert.deepEqual(L.warnings(state({ method: 'noKnead', rise: 'long' })), []);

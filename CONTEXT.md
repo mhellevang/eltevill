@@ -67,3 +67,21 @@ Klokketimer omregnet til timer ved 21 °C.
 **Hevebudsjett**:
 Effektive timer planen er verdt. Bestemmer gjærmengden. Etter at gjæren er i
 deigen ligger budsjettet fast, og bulkhevingen justeres i stedet.
+
+## Bakeplanen
+
+**Bakeplan**:
+Klokkeslettene fra du begynner å blande til deigen er klar til steking.
+_Unngå_: tidsplan, timeplan
+
+**Anker**:
+Enden av bakeplanen brukeren har valgt: start eller klar til steking. Den andre
+regnes ut. Uten anker starter planen nå.
+
+**Klar til steking**:
+Når første pizza kan i ovnen. Steketiden er ikke med, for pizzaer stekes gjerne
+etter tur.
+
+**Målt deigtemperatur**:
+Måles når deigen er ferdig blandet. Flytter alt som gjenstår av bakeplanen, men
+aldri starten.
