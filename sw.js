@@ -1,10 +1,12 @@
 // Øk versjonen når endringer skal ut til installerte apper.
-const CACHE = 'eltevill-v4';
+const CACHE = 'eltevill-v5';
 const FONT_ORIGINS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 const ASSETS = [
   './',
   './src/tema.css',
   './src/eltevill.css',
+  './src/tema.js',
+  './src/i18n.js',
   './src/logic.js',
   './src/app.js',
   './manifest.webmanifest',

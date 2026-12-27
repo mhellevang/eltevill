@@ -2,6 +2,9 @@
 
 (function () {
   const L = window.EltevillLogic;
+  const I = window.EltevillI18n;
+  const Tema = window.EltevillTema;
+  const LANG_KEY = 'eltevill-lang';
   const STORAGE_KEY = 'eltevill-state';
   const AMOUNT_PATHS = new Set(['count', 'ballGrams', 'panLengthCm', 'panWidthCm', 'gramsPerCm2']);
   const $ = selector => document.querySelector(selector);
@@ -30,19 +33,24 @@
     if (state.anchor && L.bakePlan(state, Date.now()).bake < Date.now()) state.anchor = null;
   }
 
-  const HELP = {
-    style: { neapolitan: 'Tynn bunn, formet for hånd.', pan: 'Tykkere bunn, stekt i panne.' },
-    method: {
-      noKnead: 'Tiden gjør jobben. Trenger lang eller kald heving.',
-      hand: 'Eltes til deigen er glatt og elastisk.',
-      mixer: 'Eltes i 12–14 minutter.'
-    },
-    rise: {
-      short: 'På benken, klar samme dag. Trenger mest gjær.',
-      long: 'På benken over natten eller lenger. Trenger lite gjær.',
-      cold: 'I kjøleskapet i et halvt til tre døgn.'
-    }
-  };
+  let lang;
+  try {
+    lang = localStorage.getItem(LANG_KEY);
+  } catch {}
+  if (!I.LOCALES[lang]) lang = I.detectLang(navigator.languages);
+  const t = (key, params) => I.translate(lang, key, params);
+
+  function localize() {
+    document.documentElement.lang = lang;
+    document.title = t('doc.title');
+    $('meta[name="description"]').content = t('doc.description');
+    $$('[data-i18n]').forEach(element => { element.textContent = t(element.dataset.i18n); });
+    $$('[data-i18n-label]').forEach(element => { element.setAttribute('aria-label', t(element.dataset.i18nLabel)); });
+    $$('[data-step]').forEach(button => {
+      const name = button.closest('.row').querySelector('label').textContent;
+      button.setAttribute('aria-label', t(button.dataset.step === '1' ? 'more' : 'less', { name }));
+    });
+  }
 
   const getPath = path => path.split('.').reduce((value, key) => value[key], state);
   const setPath = (path, value) => {
@@ -52,29 +60,32 @@
   };
 
   const number = (value, decimals = 0) =>
-    value.toLocaleString('nb-NO', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
-  const plain = value => value.toLocaleString('nb-NO', { maximumFractionDigits: 2 });
+    value.toLocaleString(I.LOCALES[lang], { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  const plain = value => value.toLocaleString(I.LOCALES[lang], { maximumFractionDigits: 2 });
   const grams = value => `${number(value)} g`;
-  const smallGrams = value => (value < 0.005 ? 'under 0,01 g' : `${number(value, value < 1 ? 2 : 1)} g`);
+  const celsius = value => `${number(value)}\xa0°C`;
+  const percent = value => t('percent', { value: plain(value) });
+  const smallGrams = value => (value < 0.005 ? t('underGrams', { grams: number(0.01, 2) }) : `${number(value, value < 1 ? 2 : 1)} g`);
   const dayStart = ms => new Date(ms).setHours(0, 0, 0, 0);
   const dayName = ms => {
     const days = Math.round((dayStart(ms) - dayStart(Date.now())) / 864e5);
-    return { '-1': 'i går', 0: 'i dag', 1: 'i morgen' }[days] ||
-      new Date(ms).toLocaleDateString('nb-NO', Math.abs(days) > 6 ? { weekday: 'short', day: 'numeric', month: 'short' } : { weekday: 'long' });
+    return (Math.abs(days) <= 1 && t(`day.${['yesterday', 'today', 'tomorrow'][days + 1]}`)) ||
+      new Date(ms).toLocaleDateString(I.LOCALES[lang], Math.abs(days) > 6 ? { weekday: 'short', day: 'numeric', month: 'short' } : { weekday: 'long' });
   };
-  const time = ms => new Date(ms).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' });
+  const time = ms => new Date(ms).toLocaleTimeString(I.LOCALES[lang], { hour: '2-digit', minute: '2-digit' });
   const clock = ms => `${dayName(ms)} ${time(ms)}`;
   const minutesText = minutes => {
     const h = Math.floor(minutes / 60);
     const m = minutes % 60;
-    return [h && `${h}\xa0t`, m && `${m}\xa0min`].filter(Boolean).join(' ') || '0 min';
+    return [h && `${h}\xa0${t('unit.hours')}`, m && `${m}\xa0min`].filter(Boolean).join(' ') || '0 min';
   };
   const duration = hours => minutesText(Math.round(hours * 12) * 5);
 
   function amountText(recipe) {
-    return state.style === 'pan'
-      ? `${state.count} ${state.count === 1 ? 'panne' : 'panner'} på ${plain(state.panLengthCm)} × ${plain(state.panWidthCm)} cm`
-      : `${state.count} ${state.count === 1 ? 'pizza' : 'pizzaer'} på ${grams(recipe.doughEach)}`;
+    const { count, style } = state;
+    return t(`amount.${style === 'pan' ? 'pan' : 'pizza'}.${count === 1 ? 'one' : 'many'}`, {
+      count, length: plain(state.panLengthCm), width: plain(state.panWidthCm), each: grams(recipe.doughEach)
+    });
   }
 
   function renderDoughs(recipe) {
@@ -101,56 +112,55 @@
   }
 
   function renderRecipe(recipe, plan) {
-    const yeastName = state.leaven === 'fresh' ? 'Ferskgjær' : 'Tørrgjær';
     const rows = [
-      ['Mel', '', grams(recipe.flour)],
-      ['Vann', `${recipe.hydration} %`, grams(recipe.water)],
-      ['Salt', `${plain(recipe.salt / recipe.flour * 100)} %`, grams(recipe.salt)],
-      ...(recipe.oil ? [['Olivenolje', `${plain(recipe.oil / recipe.flour * 100)} %`, grams(recipe.oil)]] : []),
-      [yeastName, `${plain(recipe.yeastPct)} %`, smallGrams(recipe.yeast)]
+      ['ingredient.flour', '', grams(recipe.flour)],
+      ['ingredient.water', percent(recipe.hydration), grams(recipe.water)],
+      ['ingredient.salt', percent(recipe.salt / recipe.flour * 100), grams(recipe.salt)],
+      ...(recipe.oil ? [['ingredient.oil', percent(recipe.oil / recipe.flour * 100), grams(recipe.oil)]] : []),
+      [`yeast.${state.leaven}`, percent(recipe.yeastPct), smallGrams(recipe.yeast)]
     ];
-    $('#summary').textContent = `${amountText(recipe)}, ${grams(recipe.dough)} deig`;
+    $('#summary').textContent = t('amount.summary', { amount: amountText(recipe), dough: grams(recipe.dough) });
     $('#ingredients').innerHTML = rows
-      .map(([name, pct, amount]) => `<tr><th scope="row">${name}</th><td>${pct}</td><td>${amount}</td></tr>`).join('');
+      .map(([key, pct, amount]) => `<tr><th scope="row">${t(key)}</th><td>${pct}</td><td>${amount}</td></tr>`).join('');
     // 1 g gjær i 99 g vann gir en blanding der 1 g inneholder 0,01 g gjær.
     const mixture = grams(Math.max(1, recipe.yeast * 100));
-    $('#dilute').textContent = recipe.yeast < 1
-      ? `Vanskelig å veie så lite gjær? Rør 1 g ut i 99 g vann og bruk ${mixture} av blandingen. Trekk ${mixture} fra vannet.` : '';
-    const short = { Olivenolje: 'Olje', Ferskgjær: 'Gjær', Tørrgjær: 'Gjær' };
-    $('#bar').innerHTML = rows.map(([name, , amount]) => `<span>${short[name] || name}<b>${amount}</b></span>`).join('') +
-      `<p>Klar til steking ${clock(plan.bake)}</p>`;
-  }
-
-  function mixStep() {
-    if (state.method === 'noKnead') {
-      return ['Bland', 'Rør alt sammen til det ikke er tørt mel igjen. Dekk til bollen.'];
-    }
-    if (state.method === 'hand') {
-      return ['Elt for hånd', `Bland alt og elt til deigen er glatt og elastisk. Stopp senest ved ${L.MAX_KNEADED_TEMP_C}\xa0°C. Dekk til.`];
-    }
-    return ['Elt i kjøkkenmaskin', `Start med halve vannet og spe på resten. Elt i 12–14 minutter, til deigen er glatt og kan strekkes tynt. Stopp senest ved ${L.MAX_KNEADED_TEMP_C}\xa0°C. Dekk til.`];
+    $('#dilute').textContent = recipe.yeast < 1 ? t('dilute', { mixture }) : '';
+    const short = { 'ingredient.oil': 'bar.oil', 'yeast.dry': 'yeast', 'yeast.fresh': 'yeast' };
+    $('#bar').innerHTML = rows.map(([key, , amount]) => `<span>${t(short[key] || key)}<b>${amount}</b></span>`).join('') +
+      `<p>${t('bar.ready', { when: clock(plan.bake) })}</p>`;
   }
 
   function steps(recipe, plan) {
-    const pan = state.style === 'pan';
-    const cold = state.rise === 'cold';
+    const { count, style, method, rise } = state;
+    const pan = style === 'pan';
+    const cold = rise === 'cold';
     const [bulk, second, temper] = L.actualPhases(state);
     const each = grams(recipe.doughEach);
-    const divide = state.count === 1 ? 'Form deigen til en stram kule. Dekk til.' : `Del i ${state.count} emner på ${each} og form dem til stramme kuler. Dekk til.`;
-    const intoPan = 'Legg deigen i oljet panne og trekk den utover. Trekker den seg sammen, la den hvile litt og prøv igjen.';
+    const room = celsius(state.roomTempC);
     const { tempC, minMinutes, maxMinutes } = recipe.baking;
+    const mix = { noKnead: 'step.mix', hand: 'step.hand', mixer: 'step.mixer' }[method];
+    const intoPan = t('step.intoPan');
     return [
-      [...mixStep(), plan.start],
-      ...(bulk.hours ? [[`Bulkheving · ${duration(bulk.hours)} ved ${state.roomTempC}\xa0°C`]] : []),
-      ['Form', pan && !cold ? `${state.count === 1 ? '' : `Del i ${state.count} på ${each}. `}${intoPan}` : divide, plan.shape],
-      cold
-        ? [`Etterheving · ${duration(second.hours)} i kjøleskap, ${state.fridgeTempC}\xa0°C`]
-        : [`Etterheving · ${duration(second.hours)} ved ${state.roomTempC}\xa0°C`],
+      [t(mix), t(`${mix}.body`, { temp: celsius(L.MAX_KNEADED_TEMP_C) }), plan.start],
+      ...(bulk.hours ? [[t('step.bulk', { duration: duration(bulk.hours), temp: room })]] : []),
+      [
+        t('step.shape'),
+        pan && !cold ? `${count === 1 ? '' : `${t('step.divide', { count, each })} `}${intoPan}`
+          : t(count === 1 ? 'step.shape.one' : 'step.shape.many', { count, each }),
+        plan.shape
+      ],
+      [t(cold ? 'step.coldProof' : 'step.proof', {
+        duration: duration(second.hours), temp: cold ? celsius(state.fridgeTempC) : room
+      })],
       ...(cold ? [
-        ['Ta ut av kjøleskapet', pan ? intoPan : 'La emnene stå tildekket på benken.', plan.temper],
-        [`Temperering · ${duration(temper.hours)} ved ${state.roomTempC}\xa0°C`]
+        [t('step.takeOut'), pan ? intoPan : t('step.takeOut.body'), plan.temper],
+        [t('step.temper', { duration: duration(temper.hours), temp: room })]
       ] : []),
-      ['Stek', `${tempC}\xa0°C i ${minMinutes}–${maxMinutes} minutter.${pan ? '' : ' Strekk emnene ut for hånd, uten kjevle.'}`, plan.bake]
+      [
+        t('plan.bake'),
+        t('step.bake.body', { temp: celsius(tempC), min: minMinutes, max: maxMinutes }) + (pan ? '' : ` ${t('step.stretch')}`),
+        plan.bake
+      ]
     ];
   }
 
@@ -158,15 +168,15 @@
     const measured = state.measuredTempC;
     const input = $('#measured');
     if (input !== document.activeElement) input.value = measured ?? '';
-    $('#expected').textContent = `Planen regner med ${number(L.expectedDoughTempC(state))}\xa0°C`;
+    $('#expected').textContent = t('measure.expected', { temp: celsius(L.expectedDoughTempC(state)) });
     let text = '';
     if (measured != null) {
       const planned = L.risePhases(state)[0].hours;
       const adjusted = L.actualPhases(state)[0].hours;
       text = Math.abs(adjusted - planned) < 1 / 12
-        ? 'Hold deg til planen.'
-        : `Form deigen etter ${duration(adjusted)} i stedet for ${duration(planned)}.`;
-      if (state.method !== 'noKnead' && measured > L.MAX_KNEADED_TEMP_C) text = `Deigen er for varm, ikke elt mer. ${text}`;
+        ? t('measure.keep')
+        : t('measure.adjust', { adjusted: duration(adjusted), planned: duration(planned) });
+      if (state.method !== 'noKnead' && measured > L.MAX_KNEADED_TEMP_C) text = `${t('measure.tooWarm')} ${text}`;
     }
     $('#adjusted').textContent = text;
   }
@@ -238,7 +248,7 @@
     const late = state.anchor?.edge === 'bake' && plan.start < Date.now();
     $('#late').hidden = !late;
     $('#late').textContent = late
-      ? `Planen startet ${clock(plan.start)}. Er du ikke i gang, velg senere steking eller kortere heving.` : '';
+      ? t('plan.late', { when: clock(plan.start) }) : '';
     $('#plan-reset').hidden = state.baking || !state.anchor;
     const list = steps(recipe, plan);
     const next = list.findIndex(([, , at]) => at > Date.now());
@@ -252,24 +262,25 @@
     renderRail(plan);
     const atNight = list.slice(1).find(([, , at]) => at && (new Date(at).getHours() < 6 || new Date(at).getHours() >= 23));
     $('#night').hidden = state.baking || !atNight;
-    $('#night').textContent = atNight ? `«${atNight[0]}» havner midt på natten, ${clock(atNight[2])}. Endre start eller steketid om det ikke passer.` : '';
+    $('#night').textContent = atNight ? t('plan.night', { step: atNight[0], when: clock(atNight[2]) }) : '';
     if (state.baking) renderBaking(list[next], plan);
   }
 
   function renderBaking(next, plan) {
     $('#bake-choices').textContent = ['style', 'method', 'rise', 'oven']
       .map(name => $(`input[name="${name}"]:checked + span`).textContent).join(' · ');
-    $('#next-title').textContent = next ? `Neste: ${next[0]}` : 'Klar til steking';
+    $('#next-title').textContent = next ? t('next', { step: next[0] }) : t('next.ready');
     $('#next-time').textContent = next
-      ? `om ${minutesText(Math.ceil((next[2] - Date.now()) / 60000))}, ${clock(next[2])}`
-      : `siden ${clock(plan.bake)}`;
+      ? t('next.in', { duration: minutesText(Math.ceil((next[2] - Date.now()) / 60000)), when: clock(next[2]) })
+      : t('next.since', { when: clock(plan.bake) });
   }
 
   function render() {
     const recipe = L.computeRecipe(state);
     const active = new Set([state.style, state.method, state.rise, state.baking ? 'baking' : 'planning']);
     $$('[data-show]').forEach(element => { element.hidden = !active.has(element.dataset.show); });
-    $$('input[type="radio"]').forEach(input => { input.checked = state[input.name] === input.value; });
+    const chosen = { ...state, lang, theme: Tema.choice() };
+    $$('input[type="radio"]').forEach(input => { input.checked = chosen[input.name] === input.value; });
     $$('[data-path]').forEach(input => {
       if (input === document.activeElement) return;
       input.value = shownValue(input.dataset.path, recipe);
@@ -289,17 +300,17 @@
       const input = button.closest('.row').querySelector('input');
       button.disabled = button.dataset.step === '1' ? input.valueAsNumber >= input.max : input.valueAsNumber <= input.min;
     });
-    Object.entries(HELP).forEach(([name, texts]) => { $(`#${name}-help`).textContent = texts[state[name]]; });
+    ['style', 'method', 'rise'].forEach(name => { $(`#${name}-help`).textContent = t(`help.${name}.${state[name]}`); });
     const { min, max } = L.hydrationRange(state);
-    $('#hydration-note').textContent = `Forslag for valgt ovn: ${min}–${max} %.`;
+    $('#hydration-note').textContent = t('hydration.note', { min, max });
     $('#hydration-reset').hidden = state.hydration == null;
     $('#warning').hidden = !L.warnings(state).includes('noKneadShortRise');
     const plan = L.bakePlan(state, Date.now());
     renderPlan(recipe, plan);
     $('#flour-reset').hidden = state.flourGrams == null;
     $('#flour-reset').textContent = state.style === 'pan'
-      ? `Tilbake til ${plain(state.gramsPerCm2)} g deig per cm²`
-      : `Tilbake til ${plain(state.ballGrams)} g per pizza`;
+      ? t('flour.reset.pan', { value: plain(state.gramsPerCm2) })
+      : t('flour.reset.pizza', { value: plain(state.ballGrams) });
     renderDoughs(recipe);
     renderRecipe(recipe, plan);
     renderMeasurement();
@@ -312,7 +323,15 @@
 
   document.addEventListener('input', ({ target }) => {
     rangeError.remove();
-    if (target.type === 'radio') {
+    if (target.name === 'theme') {
+      Tema.choose(target.value);
+    } else if (target.name === 'lang') {
+      lang = target.value;
+      try {
+        localStorage.setItem(LANG_KEY, lang);
+      } catch {}
+      localize();
+    } else if (target.type === 'radio') {
       state[target.name] = target.value;
       if (target.name === 'style' || target.name === 'oven') state.hydration = null;
       if (target.name === 'style') state.flourGrams = null;
@@ -341,11 +360,11 @@
   document.addEventListener('change', ({ target }) => {
     const { rangeUnderflow, rangeOverflow } = target.validity;
     if (target.type !== 'number' || !(rangeUnderflow || rangeOverflow)) return;
-    const limits = `Må være mellom ${plain(Number(target.min))} og ${plain(Number(target.max))}.`;
+    const limits = t('range', { min: plain(Number(target.min)), max: plain(Number(target.max)) });
     if (target.dataset.path) {
       target.value = rangeUnderflow ? target.min : target.max;
       target.dispatchEvent(new Event('input', { bubbles: true }));
-      rangeError.textContent = `${limits} Satt til ${plain(target.valueAsNumber)}.`;
+      rangeError.textContent = `${limits} ${t('range.set', { value: plain(target.valueAsNumber) })}`;
     } else {
       rangeError.textContent = limits;
     }
@@ -402,7 +421,7 @@
       scrollTo(0, 0);
       $('#bake-heading').focus({ preventScroll: true });
     } else if (button.id === 'bake-stop') {
-      if (!confirm('Avslutte bakingen? Planen og starttiden slettes.')) return;
+      if (!confirm(t('bake.confirmStop'))) return;
       state.anchor = null;
       state.measuredTempC = null;
       state.baking = false;
@@ -419,6 +438,15 @@
     }
   });
 
+  const menu = $('.menu');
+  document.addEventListener('click', ({ target }) => { if (!menu.contains(target)) menu.open = false; });
+  document.addEventListener('keydown', ({ key }) => {
+    if (key !== 'Escape' || !menu.open) return;
+    menu.open = false;
+    menu.querySelector('summary').focus();
+  });
+
+  localize();
   render();
   setInterval(render, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });

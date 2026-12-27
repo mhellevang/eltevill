@@ -6,6 +6,8 @@ Pizzadeig, med eller uten elting. Søsterapp til Eltefritt.
 
 - `src/logic.js`: beregningsmodellen
 - `src/app.js`: grensesnittet
+- `src/i18n.js`: alle tekster, på norsk og engelsk
+- `src/tema.js`: lyst, mørkt eller automatisk tema
 - `src/tema.css`: samme uttrykk som Eltefritt, som har sin egen kopi
 - `src/eltevill.css`: farger og layout
 
