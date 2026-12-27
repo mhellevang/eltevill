@@ -50,6 +50,9 @@ small { display: block; color: var(--ink-soft); font-size: .9rem; font-weight: 4
 .bar b { display: block; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
 .bar p { flex-basis: 100%; font-weight: 600; }
 
+footer { color: var(--ink-soft); font-size: .9rem; text-align: center; }
+footer a { color: var(--brand-strong); }
+
 @media (max-width: 480px) {
   .edge input { width: 4.4rem; }
   .edge input::-webkit-calendar-picker-indicator { display: none; }
@@ -61,7 +64,7 @@ small { display: block; color: var(--ink-soft); font-size: .9rem; font-weight: 4
 }
 @media (min-width: 900px) {
   main { grid-template-columns: 1fr 1fr; max-width: 75rem; padding: 2rem 1.5rem; }
-  header { grid-column: 1 / -1; }
+  header, footer { grid-column: 1 / -1; }
   .card { padding: 1.25rem; }
   main:has(> .settings[hidden]) { grid-template-columns: 1fr; max-width: 40rem; }
   .bar { display: none; }
