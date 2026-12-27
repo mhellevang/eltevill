@@ -19,7 +19,7 @@ test('gjærmodellen treffer hele kildetabellen innenfor 25 %', () => {
 });
 
 test('Wilfas 48-timers deig: 0,25 % ferskgjær', () => {
-  const r = L.computeRecipe(state({ rise: 'cold', leaven: 'fresh', oven: 'pizzaOven', hydration: 67, coldHours: 48, temperHours: 4.5 }));
+  const r = L.computeRecipe(state({ rise: 'cold', leaven: 'fresh', hydration: 67, coldHours: 48, temperHours: 4.5 }));
   withinFactor(r.yeastPct, 0.25, 1.5);
 });
 
@@ -55,8 +55,9 @@ test('ferskgjær er tre ganger tørrgjær', () => {
   near(L.computeRecipe(state({ leaven: 'fresh' })).yeastPct, 3 * L.computeRecipe(state()).yeastPct, 1e-12);
 });
 
-test('hydrering foreslås fra stil og ovn, men kan overstyres', () => {
-  assert.ok(L.computeRecipe(state({ oven: 'pizzaOven' })).hydration < L.computeRecipe(state({ oven: 'steel' })).hydration);
+test('hydrering foreslås fra stil, men kan overstyres', () => {
+  assert.equal(L.computeRecipe(state()).hydration, 67);
+  assert.equal(L.computeRecipe(state({ style: 'pan' })).hydration, 68);
   assert.equal(L.computeRecipe(state({ hydration: 72 })).hydration, 72);
 });
 

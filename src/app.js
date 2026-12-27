@@ -137,7 +137,6 @@
     const [bulk, second, temper] = L.actualPhases(state);
     const each = grams(recipe.doughEach);
     const room = celsius(state.roomTempC);
-    const { tempC, minMinutes, maxMinutes } = recipe.baking;
     const mix = { noKnead: 'step.mix', hand: 'step.hand', mixer: 'step.mixer' }[method];
     const intoPan = t('step.intoPan');
     return [
@@ -156,11 +155,7 @@
         [t('step.takeOut'), pan ? intoPan : t('step.takeOut.body'), plan.temper],
         [t('step.temper', { duration: duration(temper.hours), temp: room })]
       ] : []),
-      [
-        t('plan.bake'),
-        t('step.bake.body', { temp: celsius(tempC), min: minMinutes, max: maxMinutes }) + (pan ? '' : ` ${t('step.stretch')}`),
-        plan.bake
-      ]
+      [t('plan.bake'), pan ? '' : t('step.stretch'), plan.bake]
     ];
   }
 
@@ -258,7 +253,9 @@
       `<li${body ? '' : ' class="phase"'}${i && at ? ` data-time="${at}"` : ''}${state.baking && i >= from && i < end ? ' aria-current="step"' : ''}>` +
       `${i && at ? `<i class="dot" style="background:${railColor(at)}"></i>` : ''}<div><strong>${title}</strong>` +
       `${i && at ? `<time>${time(at)} <small>${dayName(at)}</small></time>` : ''}</div>${body ? `<p>${body}</p>` : ''}</li>`).join('');
-    $('#bake-body').textContent = list.at(-1)[1];
+    const ovens = Object.entries(L.STYLES[state.style].baking).map(([oven, { tempC, minMinutes, maxMinutes }]) =>
+      `<li><strong>${t(`oven.${oven}`)}:</strong> ${t('bake.time', { temp: celsius(tempC), min: minMinutes, max: maxMinutes })}</li>`);
+    $('#bake-body').innerHTML = `<p>${list.at(-1)[1]}</p><ul>${ovens.join('')}</ul>`;
     renderRail(plan);
     const atNight = list.slice(1).find(([, , at]) => at && (new Date(at).getHours() < 6 || new Date(at).getHours() >= 23));
     $('#night').hidden = state.baking || !atNight;
@@ -267,7 +264,7 @@
   }
 
   function renderBaking(next, plan) {
-    $('#bake-choices').textContent = ['style', 'method', 'rise', 'oven']
+    $('#bake-choices').textContent = ['style', 'method', 'rise']
       .map(name => $(`input[name="${name}"]:checked + span`).textContent).join(' · ');
     $('#next-title').textContent = next ? t('next', { step: next[0] }) : t('next.ready');
     $('#next-time').textContent = next
@@ -291,7 +288,7 @@
       input.style.width = `${Math.max(2, input.value.length) + .5}ch`;
       row.style.setProperty('--fill', share(input.valueAsNumber || 0));
       if (input.id === 'hydration') {
-        const range = L.hydrationRange(state);
+        const range = L.STYLES[state.style].hydration;
         row.style.setProperty('--from', share(range.min));
         row.style.setProperty('--to', share(range.max));
       }
@@ -301,8 +298,9 @@
       button.disabled = button.dataset.step === '1' ? input.valueAsNumber >= input.max : input.valueAsNumber <= input.min;
     });
     ['style', 'method', 'rise'].forEach(name => { $(`#${name}-help`).textContent = t(`help.${name}.${state[name]}`); });
-    const { min, max } = L.hydrationRange(state);
-    $('#hydration-note').textContent = t('hydration.note', { min, max });
+    const { hydration, pizzaOvenHydration } = L.STYLES[state.style];
+    $('#hydration-note').textContent = t('hydration.note', hydration) +
+      (pizzaOvenHydration ? ` ${t('hydration.pizzaOven', pizzaOvenHydration)}` : '');
     $('#hydration-reset').hidden = state.hydration == null;
     $('#warning').hidden = !L.warnings(state).includes('noKneadShortRise');
     const plan = L.bakePlan(state, Date.now());
@@ -333,8 +331,10 @@
       localize();
     } else if (target.type === 'radio') {
       state[target.name] = target.value;
-      if (target.name === 'style' || target.name === 'oven') state.hydration = null;
-      if (target.name === 'style') state.flourGrams = null;
+      if (target.name === 'style') {
+        state.hydration = null;
+        state.flourGrams = null;
+      }
     } else if (target.dataset.edge) {
       if (!target.checkValidity()) return;
       const edge = target.dataset.edge;

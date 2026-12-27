@@ -49,10 +49,6 @@
         <div class="choices"><label><input type="radio" name="style" value="neapolitan"><span data-i18n="style.neapolitan">Napoletansk</span></label><label><input type="radio" name="style" value="pan"><span data-i18n="style.pan">Langpanne</span></label></div>
         <p class="note" id="style-help"></p>
       </fieldset>
-      <fieldset>
-        <legend data-i18n="oven">Ovn</legend>
-        <div class="choices"><label><input type="radio" name="oven" value="oven"><span data-i18n="oven.oven">Stekeovn</span></label><label><input type="radio" name="oven" value="steel"><span data-i18n="oven.steel">Stål eller stein</span></label><label><input type="radio" name="oven" value="pizzaOven"><span data-i18n="oven.pizzaOven">Pizzaovn</span></label></div>
-      </fieldset>
       <div class="row">
         <div><label for="count" data-i18n="field.count">Antall</label><span class="value"><input type="number" id="count" data-path="count" min="1" max="12" step="1" data-by="1" inputmode="decimal" required> <span data-i18n="unit.count">stk.</span></span></div>
         <div class="stepper"><button type="button" data-step="-1">−</button><span class="track"></span><button type="button" data-step="1">+</button></div>
@@ -175,7 +171,7 @@
         <input type="time" id="bake" data-edge="bake" required>
         <select data-day="bake" aria-label="Dag for steking" data-i18n-label="plan.bakeDay"></select>
       </div>
-      <p class="note" id="bake-body"></p>
+      <div class="note" id="bake-body"></div>
       <div class="measure" data-show="baking">
         <label for="measured"><span data-i18n="measure.label">Målt deigtemperatur etter blanding</span><small id="expected"></small></label>
         <div><input type="number" id="measured" min="5" max="40" step="any" inputmode="decimal"> °C</div>

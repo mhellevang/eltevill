@@ -23,7 +23,6 @@
     'style': ['Stil', 'Style'],
     'style.neapolitan': ['Napoletansk', 'Neapolitan'],
     'style.pan': ['Langpanne', 'Pan pizza'],
-    'oven': ['Ovn', 'Oven'],
     'oven.oven': ['Stekeovn', 'Home oven'],
     'oven.steel': ['Stål eller stein', 'Steel or stone'],
     'oven.pizzaOven': ['Pizzaovn', 'Pizza oven'],
@@ -149,7 +148,7 @@
     'step.takeOut': ['Ta ut av kjøleskapet', 'Take out of the fridge'],
     'step.takeOut.body': ['La emnene stå tildekket på benken.', 'Leave the dough balls covered on the counter.'],
     'step.temper': ['Temperering · {duration} ved {temp}', 'Warm-up · {duration} at {temp}'],
-    'step.bake.body': ['{temp} i {min}–{max} minutter.', '{temp} for {min}–{max} minutes.'],
+    'bake.time': ['{temp} i {min}–{max} minutter', '{temp} for {min}–{max} minutes'],
     'step.stretch': [
       'Strekk emnene ut for hånd, uten kjevle.',
       'Stretch the dough balls by hand, without a rolling pin.'
@@ -173,7 +172,8 @@
     'next.in': ['om {duration}, {when}', 'in {duration}, {when}'],
     'next.ready': ['Klar til steking', 'Ready to bake'],
     'next.since': ['siden {when}', 'since {when}'],
-    'hydration.note': ['Forslag for valgt ovn: {min}–{max} %.', 'Suggested for this oven: {min}–{max}%.'],
+    'hydration.note': ['Forslag: {min}–{max} %.', 'Suggested: {min}–{max}%.'],
+    'hydration.pizzaOven': ['I pizzaovn: {min}–{max} %.', 'In a pizza oven: {min}–{max}%.'],
     'percent': ['{value} %', '{value}%'],
     'flour.reset.pan': ['Tilbake til {value} g deig per cm²', 'Back to {value} g dough per cm²'],
     'flour.reset.pizza': ['Tilbake til {value} g per pizza', 'Back to {value} g per pizza'],

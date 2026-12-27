@@ -1,7 +1,7 @@
 # Eltevill
 
-Kalkulator for pizzadeig, med eller uten elting. Brukeren velger stil, metode,
-heving og ovn, og appen regner ut oppskriften. Ordlista under er appens språk.
+Kalkulator for pizzadeig, med eller uten elting. Brukeren velger stil, metode
+og heving, og appen regner ut oppskriften. Ordlista under er appens språk.
 Bruk disse ordene i kode, tekst og samtale. Søsterappen er Eltefritt, og felles
 begreper betyr det samme begge steder.
 
@@ -18,8 +18,9 @@ _Unngå_: hevemetode, det er et begrep i Eltefritt
 **Heving** (`rise`):
 Kort eller Lang på romtemperatur, eller Kald i kjøleskap.
 
-**Ovn** (`oven`):
-Stekeovn, Stål/stein eller Pizzaovn. Bestemmer steking og foreslått hydrering.
+**Ovn**:
+Stekeovn, Stål eller stein, eller Pizzaovn. Ikke et valg, for ovnen endrer nesten
+ikke deigen. Appen viser steketid for alle, og egen hydrering for Pizzaovn.
 
 ## Mengde
 

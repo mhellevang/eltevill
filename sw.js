@@ -1,5 +1,5 @@
 // Øk versjonen når endringer skal ut til installerte apper.
-const CACHE = 'eltevill-v5';
+const CACHE = 'eltevill-v6';
 const FONT_ORIGINS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 const ASSETS = [
   './',

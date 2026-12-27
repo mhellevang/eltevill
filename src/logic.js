@@ -29,33 +29,25 @@
   const HOUR_MS = 60 * 60 * 1000;
 
   const STYLES = {
-    neapolitan: { saltPct: 2.8, oilPct: 0 },
-    pan: { saltPct: 2.2, oilPct: 2.5 }
-  };
-
-  const HYDRATION = {
     neapolitan: {
-      pizzaOven: { min: 58, max: 65 },
-      steel: { min: 63, max: 70 },
-      oven: { min: 63, max: 70 }
+      saltPct: 2.8,
+      oilPct: 0,
+      hydration: { min: 63, max: 70 },
+      pizzaOvenHydration: { min: 58, max: 65 },
+      baking: {
+        oven: { tempC: 250, minMinutes: 8, maxMinutes: 12 },
+        steel: { tempC: 275, minMinutes: 5, maxMinutes: 8 },
+        pizzaOven: { tempC: 430, minMinutes: 1, maxMinutes: 2 }
+      }
     },
     pan: {
-      pizzaOven: { min: 65, max: 70 },
-      steel: { min: 65, max: 70 },
-      oven: { min: 65, max: 70 }
-    }
-  };
-
-  const BAKING = {
-    neapolitan: {
-      pizzaOven: { tempC: 430, minMinutes: 1, maxMinutes: 2 },
-      steel: { tempC: 275, minMinutes: 5, maxMinutes: 8 },
-      oven: { tempC: 250, minMinutes: 8, maxMinutes: 12 }
-    },
-    pan: {
-      pizzaOven: { tempC: 290, minMinutes: 7, maxMinutes: 10 },
-      steel: { tempC: 250, minMinutes: 12, maxMinutes: 15 },
-      oven: { tempC: 250, minMinutes: 12, maxMinutes: 15 }
+      saltPct: 2.2,
+      oilPct: 2.5,
+      hydration: { min: 65, max: 70 },
+      baking: {
+        oven: { tempC: 250, minMinutes: 12, maxMinutes: 15 },
+        pizzaOven: { tempC: 290, minMinutes: 7, maxMinutes: 10 }
+      }
     }
   };
 
@@ -63,7 +55,6 @@
     style: 'neapolitan',
     method: 'mixer',
     rise: 'long',
-    oven: 'steel',
     count: 4,
     ballGrams: 250,
     panLengthCm: 40,
@@ -92,13 +83,9 @@
     return YEAST_PCT_AT_ONE_HOUR * Math.pow(effectiveHours, -YEAST_TIME_EXPONENT);
   }
 
-  function hydrationRange(state) {
-    return HYDRATION[state.style][state.oven];
-  }
-
   function hydrationPct(state) {
     if (state.hydration != null) return state.hydration;
-    const { min, max } = hydrationRange(state);
+    const { min, max } = STYLES[state.style].hydration;
     return Math.round((min + max) / 2);
   }
 
@@ -221,8 +208,7 @@
       salt: flour * saltPct / 100,
       oil: flour * oilPct / 100,
       yeast: flour * leavenPct / 100,
-      yeastPct: leavenPct,
-      baking: BAKING[state.style][state.oven]
+      yeastPct: leavenPct
     };
   }
 
@@ -232,7 +218,7 @@
 
   const api = {
     DEFAULTS, MAX_KNEADED_TEMP_C, EXPECTED_KNEADED_TEMP_C,
-    fermentationFactor, yeastPct, hydrationRange, mixedDoughTempC, expectedDoughTempC,
+    STYLES, fermentationFactor, yeastPct, mixedDoughTempC, expectedDoughTempC,
     risePhases, actualPhases, effectiveHours, adjustedBulkHours, anchorTime, bakePlan, doughGrams, computeRecipe, warnings
   };
 
