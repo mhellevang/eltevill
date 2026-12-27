@@ -126,3 +126,12 @@ test('eltefri med kort heving gir advarsel', () => {
   assert.deepEqual(L.warnings(state({ method: 'noKnead', rise: 'short' })), ['noKneadShortRise']);
   assert.deepEqual(L.warnings(state({ method: 'noKnead', rise: 'long' })), []);
 });
+
+test('klokkeslett uten valgt dag havner på første dag planen rekker', () => {
+  const now = new Date(2027, 0, 4, 20, 0).getTime();
+  const at = (edge, clock, day = null) => new Date(L.anchorTime(state(), edge, clock, day, now));
+  assert.deepEqual(at('start', '20:00'), new Date(2027, 0, 4, 20, 0));
+  assert.deepEqual(at('start', '19:00'), new Date(2027, 0, 5, 19, 0));
+  assert.deepEqual(at('bake', '18:00'), new Date(2027, 0, 6, 18, 0));
+  assert.deepEqual(at('bake', '18:00', new Date(2027, 0, 9).getTime()), new Date(2027, 0, 9, 18, 0));
+});

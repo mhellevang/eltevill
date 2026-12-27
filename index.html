@@ -39,33 +39,33 @@
         <div class="choices"><label><input type="radio" name="oven" value="oven"><span>Stekeovn</span></label><label><input type="radio" name="oven" value="steel"><span>Stål eller stein</span></label><label><input type="radio" name="oven" value="pizzaOven"><span>Pizzaovn</span></label></div>
       </fieldset>
       <div class="row">
-        <label for="count">Antall<small>stk.</small></label>
-        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Antall">−</button><input type="number" id="count" data-path="count" min="1" max="12" step="1" data-by="1" inputmode="decimal" required><button type="button" data-step="1" aria-label="Mer: Antall">+</button></div>
+        <div><label for="count">Antall</label><span class="value"><input type="number" id="count" data-path="count" min="1" max="12" step="1" data-by="1" inputmode="decimal" required> stk.</span></div>
+        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Antall">−</button><span class="track"></span><button type="button" data-step="1" aria-label="Mer: Antall">+</button></div>
       </div>
       <div class="row" data-show="neapolitan">
-        <label for="ballGrams">Emne<small>g per pizza</small></label>
-        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Emne">−</button><input type="number" id="ballGrams" data-path="ballGrams" min="180" max="320" step="any" data-by="10" inputmode="decimal" required><button type="button" data-step="1" aria-label="Mer: Emne">+</button></div>
+        <div><label for="ballGrams">Emne</label><span class="value"><input type="number" id="ballGrams" data-path="ballGrams" min="180" max="320" step="any" data-by="10" inputmode="decimal" required> g per pizza</span></div>
+        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Emne">−</button><span class="track"></span><button type="button" data-step="1" aria-label="Mer: Emne">+</button></div>
       </div>
       <div class="row" data-show="pan">
-        <label for="panLengthCm">Pannelengde<small>cm</small></label>
-        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Pannelengde">−</button><input type="number" id="panLengthCm" data-path="panLengthCm" min="15" max="60" step="any" data-by="1" inputmode="decimal" required><button type="button" data-step="1" aria-label="Mer: Pannelengde">+</button></div>
+        <div><label for="panLengthCm">Pannelengde</label><span class="value"><input type="number" id="panLengthCm" data-path="panLengthCm" min="15" max="60" step="any" data-by="1" inputmode="decimal" required> cm</span></div>
+        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Pannelengde">−</button><span class="track"></span><button type="button" data-step="1" aria-label="Mer: Pannelengde">+</button></div>
       </div>
       <div class="row" data-show="pan">
-        <label for="panWidthCm">Pannebredde<small>cm</small></label>
-        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Pannebredde">−</button><input type="number" id="panWidthCm" data-path="panWidthCm" min="15" max="60" step="any" data-by="1" inputmode="decimal" required><button type="button" data-step="1" aria-label="Mer: Pannebredde">+</button></div>
+        <div><label for="panWidthCm">Pannebredde</label><span class="value"><input type="number" id="panWidthCm" data-path="panWidthCm" min="15" max="60" step="any" data-by="1" inputmode="decimal" required> cm</span></div>
+        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Pannebredde">−</button><span class="track"></span><button type="button" data-step="1" aria-label="Mer: Pannebredde">+</button></div>
       </div>
       <div class="row" data-show="pan">
-        <label for="gramsPerCm2">Tykkelse<small>g deig per cm²</small></label>
-        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Tykkelse">−</button><input type="number" id="gramsPerCm2" data-path="gramsPerCm2" min="0.3" max="0.8" step="any" data-by="0.05" inputmode="decimal" required><button type="button" data-step="1" aria-label="Mer: Tykkelse">+</button></div>
+        <div><label for="gramsPerCm2">Tykkelse</label><span class="value"><input type="number" id="gramsPerCm2" data-path="gramsPerCm2" min="0.3" max="0.8" step="any" data-by="0.05" inputmode="decimal" required> g/cm²</span></div>
+        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Tykkelse">−</button><span class="track"></span><button type="button" data-step="1" aria-label="Mer: Tykkelse">+</button></div>
       </div>
       <div class="row">
-        <label for="flour">Mel<small>g til sammen</small></label>
-        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Mel">−</button><input type="number" id="flour" data-path="flourGrams" min="50" max="5000" step="any" data-by="10" data-snap inputmode="numeric" required><button type="button" data-step="1" aria-label="Mer: Mel">+</button></div>
+        <div><label for="flour">Mel</label><span class="value"><input type="number" id="flour" data-path="flourGrams" min="50" max="5000" step="any" data-by="10" data-snap inputmode="numeric" required> g til sammen</span></div>
+        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Mel">−</button><span class="track"></span><button type="button" data-step="1" aria-label="Mer: Mel">+</button></div>
       </div>
       <button type="button" class="link" id="flour-reset"></button>
       <div class="row">
-        <label for="hydration">Hydrering<small>% vann av melet</small></label>
-        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Hydrering">−</button><input type="number" id="hydration" data-path="hydration" min="50" max="85" step="any" data-by="1" inputmode="decimal" required><button type="button" data-step="1" aria-label="Mer: Hydrering">+</button></div>
+        <div><label for="hydration">Hydrering</label><span class="value"><input type="number" id="hydration" data-path="hydration" min="50" max="85" step="any" data-by="1" inputmode="decimal" required> % vann</span></div>
+        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Hydrering">−</button><span class="track"></span><button type="button" data-step="1" aria-label="Mer: Hydrering">+</button></div>
       </div>
       <p class="note"><span id="hydration-note"></span> <button type="button" class="link" id="hydration-reset">Bruk forslaget</button></p>
     </section>
@@ -82,12 +82,12 @@
         <div class="choices"><label><input type="radio" name="leaven" value="dry"><span>Tørrgjær</span></label><label><input type="radio" name="leaven" value="fresh"><span>Ferskgjær</span></label></div>
       </fieldset>
       <div class="row" data-show="noKnead">
-        <label for="waterTempC">Vann fra springen<small>°C</small></label>
-        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Vann fra springen">−</button><input type="number" id="waterTempC" data-path="waterTempC" min="2" max="40" step="any" data-by="1" inputmode="decimal" required><button type="button" data-step="1" aria-label="Mer: Vann fra springen">+</button></div>
+        <div><label for="waterTempC">Vanntemperatur</label><span class="value"><input type="number" id="waterTempC" data-path="waterTempC" min="2" max="40" step="any" data-by="1" inputmode="decimal" required> °C i springen</span></div>
+        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Vanntemperatur">−</button><span class="track"></span><button type="button" data-step="1" aria-label="Mer: Vanntemperatur">+</button></div>
       </div>
       <div class="row">
-        <label for="roomTempC">Rommet<small>°C</small></label>
-        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Rommet">−</button><input type="number" id="roomTempC" data-path="roomTempC" min="15" max="30" step="any" data-by="1" inputmode="decimal" required><button type="button" data-step="1" aria-label="Mer: Rommet">+</button></div>
+        <div><label for="roomTempC">Romtemperatur</label><span class="value"><input type="number" id="roomTempC" data-path="roomTempC" min="15" max="30" step="any" data-by="1" inputmode="decimal" required> °C</span></div>
+        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Romtemperatur">−</button><span class="track"></span><button type="button" data-step="1" aria-label="Mer: Romtemperatur">+</button></div>
       </div>
     </section>
 
@@ -100,36 +100,36 @@
       </fieldset>
       <p class="warning" id="warning" hidden>Eltefri deig trenger tid for å bli sterk nok. Velg lang eller kald heving.</p>
       <div class="row" data-show="short">
-        <label for="bulkHours.short">Før forming<small>timer</small></label>
-        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Før forming">−</button><input type="number" id="bulkHours.short" data-path="bulkHours.short" min="2" max="6" step="any" data-by="1" inputmode="decimal" required><button type="button" data-step="1" aria-label="Mer: Før forming">+</button></div>
+        <div><label for="bulkHours.short">Bulkheving</label><span class="value"><input type="number" id="bulkHours.short" data-path="bulkHours.short" min="2" max="6" step="any" data-by="1" inputmode="decimal" required> t</span></div>
+        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Bulkheving">−</button><span class="track"></span><button type="button" data-step="1" aria-label="Mer: Bulkheving">+</button></div>
       </div>
       <div class="row" data-show="long">
-        <label for="bulkHours.long">Før forming<small>timer</small></label>
-        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Før forming">−</button><input type="number" id="bulkHours.long" data-path="bulkHours.long" min="8" max="44" step="any" data-by="1" inputmode="decimal" required><button type="button" data-step="1" aria-label="Mer: Før forming">+</button></div>
+        <div><label for="bulkHours.long">Bulkheving</label><span class="value"><input type="number" id="bulkHours.long" data-path="bulkHours.long" min="8" max="44" step="any" data-by="1" inputmode="decimal" required> t</span></div>
+        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Bulkheving">−</button><span class="track"></span><button type="button" data-step="1" aria-label="Mer: Bulkheving">+</button></div>
       </div>
       <div class="row" data-show="cold">
-        <label for="bulkHours.cold">Før forming<small>timer i rommet</small></label>
-        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Før forming">−</button><input type="number" id="bulkHours.cold" data-path="bulkHours.cold" min="0" max="4" step="any" data-by="1" inputmode="decimal" required><button type="button" data-step="1" aria-label="Mer: Før forming">+</button></div>
+        <div><label for="bulkHours.cold">Bulkheving</label><span class="value"><input type="number" id="bulkHours.cold" data-path="bulkHours.cold" min="0" max="4" step="any" data-by="1" inputmode="decimal" required> t i rommet</span></div>
+        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Bulkheving">−</button><span class="track"></span><button type="button" data-step="1" aria-label="Mer: Bulkheving">+</button></div>
       </div>
       <div class="row" data-show="short">
-        <label for="proofHours.short">Etter forming<small>timer</small></label>
-        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Etter forming">−</button><input type="number" id="proofHours.short" data-path="proofHours.short" min="1" max="4" step="any" data-by="1" inputmode="decimal" required><button type="button" data-step="1" aria-label="Mer: Etter forming">+</button></div>
+        <div><label for="proofHours.short">Etterheving</label><span class="value"><input type="number" id="proofHours.short" data-path="proofHours.short" min="1" max="4" step="any" data-by="1" inputmode="decimal" required> t</span></div>
+        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Etterheving">−</button><span class="track"></span><button type="button" data-step="1" aria-label="Mer: Etterheving">+</button></div>
       </div>
       <div class="row" data-show="long">
-        <label for="proofHours.long">Etter forming<small>timer</small></label>
-        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Etter forming">−</button><input type="number" id="proofHours.long" data-path="proofHours.long" min="2" max="8" step="any" data-by="1" inputmode="decimal" required><button type="button" data-step="1" aria-label="Mer: Etter forming">+</button></div>
+        <div><label for="proofHours.long">Etterheving</label><span class="value"><input type="number" id="proofHours.long" data-path="proofHours.long" min="2" max="8" step="any" data-by="1" inputmode="decimal" required> t</span></div>
+        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Etterheving">−</button><span class="track"></span><button type="button" data-step="1" aria-label="Mer: Etterheving">+</button></div>
       </div>
       <div class="row" data-show="cold">
-        <label for="coldHours">I kjøleskap<small>timer</small></label>
-        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: I kjøleskap">−</button><input type="number" id="coldHours" data-path="coldHours" min="12" max="72" step="any" data-by="6" inputmode="decimal" required><button type="button" data-step="1" aria-label="Mer: I kjøleskap">+</button></div>
+        <div><label for="coldHours">Etterheving</label><span class="value"><input type="number" id="coldHours" data-path="coldHours" min="12" max="72" step="any" data-by="6" inputmode="decimal" required> t i kjøleskap</span></div>
+        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Etterheving">−</button><span class="track"></span><button type="button" data-step="1" aria-label="Mer: Etterheving">+</button></div>
       </div>
       <div class="row" data-show="cold">
-        <label for="temperHours">Ut før steking<small>timer</small></label>
-        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Ut før steking">−</button><input type="number" id="temperHours" data-path="temperHours" min="1" max="6" step="any" data-by="1" inputmode="decimal" required><button type="button" data-step="1" aria-label="Mer: Ut før steking">+</button></div>
+        <div><label for="temperHours">Temperering</label><span class="value"><input type="number" id="temperHours" data-path="temperHours" min="1" max="6" step="any" data-by="1" inputmode="decimal" required> t i rommet</span></div>
+        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Temperering">−</button><span class="track"></span><button type="button" data-step="1" aria-label="Mer: Temperering">+</button></div>
       </div>
       <div class="row" data-show="cold">
-        <label for="fridgeTempC">Kjøleskapet<small>°C</small></label>
-        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Kjøleskapet">−</button><input type="number" id="fridgeTempC" data-path="fridgeTempC" min="2" max="8" step="any" data-by="1" inputmode="decimal" required><button type="button" data-step="1" aria-label="Mer: Kjøleskapet">+</button></div>
+        <div><label for="fridgeTempC">Kjøleskap</label><span class="value"><input type="number" id="fridgeTempC" data-path="fridgeTempC" min="2" max="8" step="any" data-by="1" inputmode="decimal" required> °C</span></div>
+        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Kjøleskap">−</button><span class="track"></span><button type="button" data-step="1" aria-label="Mer: Kjøleskap">+</button></div>
       </div>
     </section>
 
@@ -144,18 +144,23 @@
     </section>
     <section class="card">
       <h2>Bakeplanen</h2>
-      <div class="row">
-        <label for="start">Start</label>
-        <input type="datetime-local" id="start" data-edge="start" required>
-      </div>
-      <div class="row" data-show="planning">
-        <label for="bake">Klar til steking</label>
-        <input type="datetime-local" id="bake" data-edge="bake" required>
-      </div>
       <p class="warning" id="late" hidden></p>
-      <p class="warning" id="night" data-show="planning" hidden></p>
-      <div data-show="planning"><button type="button" class="link" id="plan-reset">Start på nytt fra nå</button></div>
+      <p class="warning" id="night" hidden></p>
+      <div class="edge">
+        <span class="dot" id="start-dot"></span>
+        <label for="start">Start</label>
+        <input type="time" id="start" data-edge="start" required>
+        <select data-day="start" aria-label="Dag for start"></select>
+        <button type="button" id="plan-reset" aria-label="Start nå">↻<span> nå</span></button>
+      </div>
       <ol id="steps"></ol>
+      <div class="edge ready">
+        <span class="dot" id="bake-dot"></span>
+        <label for="bake">Stek</label>
+        <input type="time" id="bake" data-edge="bake" required>
+        <select data-day="bake" aria-label="Dag for steking"></select>
+      </div>
+      <p class="note" id="bake-body"></p>
       <div class="measure" data-show="baking">
         <label for="measured">Målt deigtemperatur etter blanding<small id="expected"></small></label>
         <div><input type="number" id="measured" min="5" max="40" step="any" inputmode="decimal"> °C</div>

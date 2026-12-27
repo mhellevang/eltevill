@@ -57,16 +57,13 @@
   const grams = value => `${number(value)} g`;
   const smallGrams = value => (value < 0.005 ? 'under 0,01 g' : `${number(value, value < 1 ? 2 : 1)} g`);
   const dayStart = ms => new Date(ms).setHours(0, 0, 0, 0);
-  const clock = ms => {
+  const dayName = ms => {
     const days = Math.round((dayStart(ms) - dayStart(Date.now())) / 864e5);
-    const day = { '-1': 'i går', 0: 'i dag', 1: 'i morgen' }[days] ||
+    return { '-1': 'i går', 0: 'i dag', 1: 'i morgen' }[days] ||
       new Date(ms).toLocaleDateString('nb-NO', Math.abs(days) > 6 ? { weekday: 'short', day: 'numeric', month: 'short' } : { weekday: 'long' });
-    return `${day} ${new Date(ms).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' })}`;
   };
-  const inputTime = ms => {
-    const date = new Date(ms);
-    return new Date(ms - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-  };
+  const time = ms => new Date(ms).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' });
+  const clock = ms => `${dayName(ms)} ${time(ms)}`;
   const minutesText = minutes => {
     const h = Math.floor(minutes / 60);
     const m = minutes % 60;
@@ -129,9 +126,9 @@
       return ['Bland', 'Rør alt sammen til det ikke er tørt mel igjen. Dekk til bollen.'];
     }
     if (state.method === 'hand') {
-      return ['Elt for hånd', `Bland alt og elt til deigen er glatt og elastisk. Stopp senest ved ${L.MAX_KNEADED_TEMP_C}\xa0°C.`];
+      return ['Elt for hånd', `Bland alt og elt til deigen er glatt og elastisk. Stopp senest ved ${L.MAX_KNEADED_TEMP_C}\xa0°C. Dekk til.`];
     }
-    return ['Elt i kjøkkenmaskin', `Start med halve vannet og spe på resten. Elt i 12–14 minutter, til deigen er glatt og kan strekkes tynt. Stopp senest ved ${L.MAX_KNEADED_TEMP_C}\xa0°C.`];
+    return ['Elt i kjøkkenmaskin', `Start med halve vannet og spe på resten. Elt i 12–14 minutter, til deigen er glatt og kan strekkes tynt. Stopp senest ved ${L.MAX_KNEADED_TEMP_C}\xa0°C. Dekk til.`];
   }
 
   function steps(recipe, plan) {
@@ -139,17 +136,20 @@
     const cold = state.rise === 'cold';
     const [bulk, second, temper] = L.actualPhases(state);
     const each = grams(recipe.doughEach);
-    const divide = state.count === 1 ? 'Form deigen til en stram kule.' : `Del i ${state.count} emner på ${each} og form dem til stramme kuler.`;
+    const divide = state.count === 1 ? 'Form deigen til en stram kule. Dekk til.' : `Del i ${state.count} emner på ${each} og form dem til stramme kuler. Dekk til.`;
     const intoPan = 'Legg deigen i oljet panne og trekk den utover. Trekker den seg sammen, la den hvile litt og prøv igjen.';
     const { tempC, minMinutes, maxMinutes } = recipe.baking;
     return [
       [...mixStep(), plan.start],
-      ...(bulk.hours ? [[`Hev i ${duration(bulk.hours)}`, `Tildekket, ved ${state.roomTempC}\xa0°C.`]] : []),
+      ...(bulk.hours ? [[`Bulkheving · ${duration(bulk.hours)} ved ${state.roomTempC}\xa0°C`]] : []),
       ['Form', pan && !cold ? `${state.count === 1 ? '' : `Del i ${state.count} på ${each}. `}${intoPan}` : divide, plan.shape],
       cold
-        ? [`Kaldhev i ${duration(second.hours)}`, `Tildekket i kjøleskapet, ved ${state.fridgeTempC}\xa0°C.`]
-        : [`Etterhev i ${duration(second.hours)}`, `Tildekket, ved ${state.roomTempC}\xa0°C.`],
-      ...(cold ? [[`Ta ut ${duration(temper.hours)} før steking`, pan ? intoPan : 'La emnene stå tildekket på benken.', plan.temper]] : []),
+        ? [`Etterheving · ${duration(second.hours)} i kjøleskap, ${state.fridgeTempC}\xa0°C`]
+        : [`Etterheving · ${duration(second.hours)} ved ${state.roomTempC}\xa0°C`],
+      ...(cold ? [
+        ['Ta ut av kjøleskapet', pan ? intoPan : 'La emnene stå tildekket på benken.', plan.temper],
+        [`Temperering · ${duration(temper.hours)} ved ${state.roomTempC}\xa0°C`]
+      ] : []),
       ['Stek', `${tempC}\xa0°C i ${minMinutes}–${maxMinutes} minutter.${pan ? '' : ' Strekk emnene ut for hånd, uten kjevle.'}`, plan.bake]
     ];
   }
@@ -182,22 +182,75 @@
     return getPath(path);
   }
 
+  // Skinna følger klokka, som i Eltefritt: natt, morgen, dag og kveld.
+  const RAIL_KEYS = [
+    [0, [56, 63, 105]], [4.5, [56, 63, 105]], [7.5, [222, 158, 92]], [10, [235, 200, 122]],
+    [16.5, [235, 200, 122]], [19.5, [200, 116, 60]], [23, [56, 63, 105]], [24, [56, 63, 105]]
+  ];
+  function railColor(ms) {
+    const date = new Date(ms);
+    const hour = date.getHours() + date.getMinutes() / 60;
+    const i = RAIL_KEYS.findIndex(([at]) => at > hour);
+    const [h0, from] = RAIL_KEYS[i - 1];
+    const [h1, to] = RAIL_KEYS[i];
+    return `rgb(${from.map((value, j) => Math.round(value + (to[j] - value) * (hour - h0) / (h1 - h0)))})`;
+  }
+
+  function renderRail(plan) {
+    const rail = $('#steps');
+    const height = rail.offsetHeight;
+    const points = [[0, plan.start], ...$$('#steps li[data-time]').map(li =>
+      [(li.offsetTop + 12) / height, Number(li.dataset.time)]), [1, plan.bake]];
+    const stops = points.slice(1).flatMap(([p1, t1], i) => {
+      const [p0, t0] = points[i];
+      const samples = Math.max(1, Math.min(24, Math.round((t1 - t0) / 3.6e6)));
+      return Array.from({ length: samples }, (_, k) =>
+        `${railColor(t0 + (t1 - t0) * k / samples)} ${((p0 + (p1 - p0) * k / samples) * 100).toFixed(1)}%`);
+    });
+    rail.style.setProperty('--rail', `linear-gradient(${[...stops, `${railColor(plan.bake)} 100%`]})`);
+    $('#start-dot').style.background = railColor(plan.start);
+    $('#bake-dot').style.background = railColor(plan.bake);
+  }
+
+  function renderDays(select, ms) {
+    const days = Array.from({ length: state.baking ? 2 : 11 }, (_, i) => {
+      const date = new Date(dayStart(Date.now()));
+      date.setDate(date.getDate() + i - (state.baking ? 1 : 0));
+      return date.getTime();
+    });
+    const chosen = dayStart(ms);
+    const html = [...new Set([...days, chosen])].sort((x, y) => x - y)
+      .map(day => `<option value="${day}">${dayName(day)}</option>`).join('');
+    // En åpen nedtrekksliste lukkes hvis den bygges på nytt.
+    if (select.dataset.html !== html) {
+      select.innerHTML = html;
+      select.dataset.html = html;
+    }
+    select.value = chosen;
+  }
+
   function renderPlan(recipe, plan) {
     $$('[data-edge]').forEach(input => {
-      if (input !== document.activeElement) input.value = inputTime(plan[input.dataset.edge]);
+      if (input !== document.activeElement) input.value = time(plan[input.dataset.edge]);
     });
+    $$('[data-day]').forEach(select => renderDays(select, plan[select.dataset.day]));
+    $('#bake').disabled = $('[data-day="bake"]').disabled = state.baking;
     const late = state.anchor?.edge === 'bake' && plan.start < Date.now();
     $('#late').hidden = !late;
     $('#late').textContent = late
       ? `Planen startet ${clock(plan.start)}. Er du ikke i gang, velg senere steking eller kortere heving.` : '';
-    $('#plan-reset').hidden = !state.anchor;
+    $('#plan-reset').hidden = state.baking || !state.anchor;
     const list = steps(recipe, plan);
-    const next = list.findIndex(([, , time]) => time > Date.now());
+    const next = list.findIndex(([, , at]) => at > Date.now());
     const end = next < 0 ? list.length : next;
-    const from = list.findLastIndex(([, , time], i) => i < end && time);
-    $('#steps').innerHTML = list.map(([title, body, time], i) =>
-      `<li${state.baking && i >= from && i < end ? ' aria-current="step"' : ''}>${time ? `<time>${clock(time)}</time>` : ''}<strong>${title}</strong>${body}</li>`).join('');
-    const atNight = list.slice(1).find(([, , time]) => time && (new Date(time).getHours() < 6 || new Date(time).getHours() >= 23));
+    const from = list.findLastIndex(([, , at], i) => i < end && at);
+    $('#steps').innerHTML = list.slice(0, -1).map(([title, body, at], i) =>
+      `<li${body ? '' : ' class="phase"'}${i && at ? ` data-time="${at}"` : ''}${state.baking && i >= from && i < end ? ' aria-current="step"' : ''}>` +
+      `${i && at ? `<i class="dot" style="background:${railColor(at)}"></i>` : ''}<div><strong>${title}</strong>` +
+      `${i && at ? `<time>${time(at)} <small>${dayName(at)}</small></time>` : ''}</div>${body ? `<p>${body}</p>` : ''}</li>`).join('');
+    $('#bake-body').textContent = list.at(-1)[1];
+    renderRail(plan);
+    const atNight = list.slice(1).find(([, , at]) => at && (new Date(at).getHours() < 6 || new Date(at).getHours() >= 23));
     $('#night').hidden = state.baking || !atNight;
     $('#night').textContent = atNight ? `«${atNight[0]}» havner midt på natten, ${clock(atNight[2])}. Endre start eller steketid om det ikke passer.` : '';
     if (state.baking) renderBaking(list[next], plan);
@@ -221,8 +274,19 @@
       if (input === document.activeElement) return;
       input.value = shownValue(input.dataset.path, recipe);
     });
+    $$('.row').forEach(row => {
+      const input = row.querySelector('input');
+      const share = value => `${Math.max(0, Math.min(1, (value - input.min) / (input.max - input.min))) * 100}%`;
+      input.style.width = `${Math.max(2, input.value.length) + .5}ch`;
+      row.style.setProperty('--fill', share(input.valueAsNumber || 0));
+      if (input.id === 'hydration') {
+        const range = L.hydrationRange(state);
+        row.style.setProperty('--from', share(range.min));
+        row.style.setProperty('--to', share(range.max));
+      }
+    });
     $$('[data-step]').forEach(button => {
-      const input = button.parentElement.querySelector('input');
+      const input = button.closest('.row').querySelector('input');
       button.disabled = button.dataset.step === '1' ? input.valueAsNumber >= input.max : input.valueAsNumber <= input.min;
     });
     Object.entries(HELP).forEach(([name, texts]) => { $(`#${name}-help`).textContent = texts[state[name]]; });
@@ -254,7 +318,15 @@
       if (target.name === 'style') state.flourGrams = null;
     } else if (target.dataset.edge) {
       if (!target.checkValidity()) return;
-      state.anchor = { edge: target.dataset.edge, time: new Date(target.value).getTime() };
+      const edge = target.dataset.edge;
+      // Har den andre enden bestemt dagen, skal bare klokkeslettet endres.
+      const shown = Number($(`[data-day="${edge}"]`).value);
+      const day = state.anchor && (state.baking || state.anchor.edge !== edge) ? shown : state.anchor?.day ?? null;
+      state.anchor = { edge, day, time: L.anchorTime(state, edge, target.value, day, Date.now()) };
+    } else if (target.dataset.day) {
+      const edge = target.dataset.day;
+      const day = Number(target.value);
+      state.anchor = { edge, day, time: L.anchorTime(state, edge, $(`#${edge}`).value, day, Date.now()) };
     } else if (target.id === 'measured') {
       if (!target.checkValidity()) return;
       state.measuredTempC = target.value ? target.valueAsNumber : null;
@@ -303,7 +375,7 @@
   document.addEventListener('pointercancel', stopHold);
 
   function stepInput(button) {
-    const input = button.parentElement.querySelector('input');
+    const input = button.closest('.row').querySelector('input');
     const by = Number(input.dataset.by);
     const current = input.valueAsNumber || 0;
     const next = !('snap' in input.dataset) ? current + Number(button.dataset.step) * by
@@ -324,7 +396,7 @@
       state.anchor = null;
       render();
     } else if (button.id === 'bake-start') {
-      state.anchor = { edge: 'start', time: L.bakePlan(state, Date.now()).start };
+      state.anchor = { edge: 'start', day: null, time: L.bakePlan(state, Date.now()).start };
       state.baking = true;
       render();
       scrollTo(0, 0);

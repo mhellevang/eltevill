@@ -164,14 +164,26 @@
     return [{ ...bulk, hours: adjustedBulkHours(state, state.measuredTempC) }, ...rest];
   }
 
-  // state.anchor er { edge: 'start' | 'bake', time: ms }, eller null for start nå.
+  const plannedMs = state => MIX_MINUTES[state.method] * 60000 +
+    risePhases(state).reduce((sum, phase) => sum + phase.hours * HOUR_MS, 0);
+
+  // Uten valgt dag brukes første dag planen rekker å starte.
+  function anchorTime(state, edge, clock, day, now) {
+    const [hours, minutes] = clock.split(':').map(Number);
+    const date = new Date(day ?? now);
+    date.setHours(hours, minutes, 0, 0);
+    const lead = edge === 'bake' ? plannedMs(state) : 0;
+    while (day == null && date.getTime() - lead <= now - 60000) date.setDate(date.getDate() + 1);
+    return date.getTime();
+  }
+
+  // state.anchor er { edge: 'start' | 'bake', time: ms, day: ms | null }, eller null for start nå.
   // Starten regnes fra den planlagte hevingen. En målt deigtemperatur kommer
   // etter start, og kan derfor bare flytte det som gjenstår.
   function bakePlan(state, now) {
     const mix = MIX_MINUTES[state.method] / 60;
     const { edge, time } = state.anchor || { edge: 'start', time: now };
-    const planned = mix + risePhases(state).reduce((sum, phase) => sum + phase.hours, 0);
-    const start = edge === 'bake' ? time - planned * HOUR_MS : time;
+    const start = edge === 'bake' ? time - plannedMs(state) : time;
     const [bulk, second, temper] = actualPhases(state);
     const mixed = start + mix * HOUR_MS;
     const shape = mixed + bulk.hours * HOUR_MS;
@@ -221,7 +233,7 @@
   const api = {
     DEFAULTS, MAX_KNEADED_TEMP_C, EXPECTED_KNEADED_TEMP_C,
     fermentationFactor, yeastPct, hydrationRange, mixedDoughTempC, expectedDoughTempC,
-    risePhases, actualPhases, effectiveHours, adjustedBulkHours, bakePlan, doughGrams, computeRecipe, warnings
+    risePhases, actualPhases, effectiveHours, adjustedBulkHours, anchorTime, bakePlan, doughGrams, computeRecipe, warnings
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
