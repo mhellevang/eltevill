@@ -1,4 +1,4 @@
-/* Felles for Eltevill og Eltefritt. Hver app setter bare --brand og --brand-strong. */
+/* Samme uttrykk som Eltefritt, som har sin egen kopi i index.html. */
 :root {
   color-scheme: light dark;
   --paper: #ffffff;
@@ -29,7 +29,12 @@
 
 body {
   margin: 0;
-  background: var(--paper);
+  min-height: 100dvh;
+  background-color: var(--cloth);
+  background-image:
+    linear-gradient(90deg, var(--thread) 50%, transparent 50%),
+    linear-gradient(var(--thread) 50%, transparent 50%);
+  background-size: calc(var(--check) * 2) calc(var(--check) * 2);
   color: var(--ink);
   font: 400 1.0625rem/1.5 'Familjen Grotesk', system-ui, sans-serif;
 }
@@ -37,44 +42,38 @@ body {
 h1 {
   margin: 0;
   color: var(--brand-strong);
-  font: 400 clamp(2.75rem, 6vw, 4rem)/1 'Bagel Fat One', 'Familjen Grotesk', system-ui, sans-serif;
+  font: 400 2.75rem/1 'Bagel Fat One', 'Familjen Grotesk', system-ui, sans-serif;
 }
 
-h2 { margin: 0 0 1.25rem; font-size: 1.5rem; line-height: 1.2; }
+h2 { display: flex; align-items: center; gap: .6rem; margin: 0 0 1rem; font-size: 1.25rem; line-height: 1.2; }
+h2::before { content: ""; width: 4px; height: 1.05em; border-radius: 2px; background: var(--brand-strong); transform: rotate(24deg); }
 p { margin: 0; }
 [hidden] { display: none !important; }
 
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
-.cloth {
-  --thread: color-mix(in srgb, var(--brand) 48%, transparent);
-  background-color: var(--paper);
-  background-image:
-    linear-gradient(90deg, var(--thread) 50%, transparent 50%),
-    linear-gradient(var(--thread) 50%, transparent 50%);
-  background-size: calc(var(--check) * 2) calc(var(--check) * 2);
-}
+.card { padding: 1rem; background: var(--paper); border-radius: 10px; box-shadow: 0 2px 0 var(--shadow); }
 
-.label { background: var(--paper); border: 3px solid var(--brand-strong); padding: 1.5rem; }
 
-.choices { display: flex; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; }
-.choices label { flex: 1; position: relative; cursor: pointer; }
-.choices label + label { border-left: 2px solid var(--ink); }
+.choices { display: flex; gap: 4px; padding: 4px; background: var(--field); border-radius: 12px; }
+.choices label { flex: 1 1 auto; position: relative; cursor: pointer; }
 .choices input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .choices span {
-  display: grid; place-items: center; height: 100%; min-height: 46px;
+  display: grid; place-items: center; height: 100%; min-height: 44px; border-radius: 8px;
   padding: .35rem .4rem; text-align: center; line-height: 1.15; font-weight: 500;
 }
-.choices label:hover span { background: var(--field); }
+.choices label:hover span { background: var(--line); }
 .choices input:checked + span { background: var(--brand-strong); color: var(--on-brand); font-weight: 700; }
-.choices input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: -6px; }
+.choices input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 0; }
 
 .stepper { display: flex; align-items: center; }
 .stepper button {
   width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
   background: var(--field); color: var(--ink); font: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer;
+  touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
-.stepper button:hover { background: var(--line); }
+.stepper button:disabled { opacity: .4; cursor: default; }
+.stepper button:enabled:hover { background: var(--line); }
 input[type="number"] {
   width: 4.25rem; height: 44px; border: 0; background: none; color: var(--ink);
   font: 700 1.25rem/1 'Familjen Grotesk', system-ui, sans-serif;
@@ -82,7 +81,6 @@ input[type="number"] {
 }
 input[type="number"]::-webkit-inner-spin-button { appearance: none; }
 input[type="datetime-local"] {
-  height: 44px; padding: 0 .6rem; border: 2px solid var(--ink); border-radius: 6px;
+  height: 44px; padding: 0 .4rem; border: 1px solid var(--line); border-radius: 8px;
   background: var(--paper); color: var(--ink); font: 600 1rem/1 'Familjen Grotesk', system-ui, sans-serif;
 }
-input:invalid { color: var(--brand-strong); text-decoration: underline wavy; }

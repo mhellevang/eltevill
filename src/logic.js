@@ -80,7 +80,8 @@
     coldHours: 48,
     temperHours: 4,
     measuredTempC: null,
-    anchor: null
+    anchor: null,
+    baking: false
   };
 
   function fermentationFactor(tempC) {

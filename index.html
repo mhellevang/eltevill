@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Kalkulator for pizzadeig, med eller uten elting.">
 <title>Eltevill: kalkulator for pizzadeig</title>
-<meta name="theme-color" content="#b81f14">
+<meta name="theme-color" content="#f6cdc8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#6b231d" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -17,31 +18,21 @@
 </head>
 <body>
 <main>
-  <section class="cloth" aria-label="Oppskrift">
-    <svg id="doughs" role="img"></svg>
-    <div class="label">
+  <header class="card">
+    <div>
       <h1>Eltevill</h1>
       <p>Pizzadeig, med eller uten elting</p>
-      <table>
-        <caption id="summary"></caption>
-        <tbody>
-          <tr>
-            <th scope="row"><label for="flour">Mel</label></th>
-            <td colspan="2"><div class="stepper"><button type="button" data-step="-1" aria-label="Mindre mel">−</button><input type="number" id="flour" data-path="flourGrams" min="50" max="5000" step="any" data-by="10" data-snap inputmode="numeric" required> g<button type="button" data-step="1" aria-label="Mer mel">+</button></div></td>
-          </tr>
-        </tbody>
-        <tbody id="ingredients"></tbody>
-      </table>
-      <button type="button" class="link" id="flour-reset"></button>
     </div>
-  </section>
+    <svg id="doughs" role="img"></svg>
+  </header>
 
-  <div class="settings">
-    <section>
+  <div class="settings" data-show="planning">
+    <section class="card">
       <h2>Pizzaen</h2>
       <fieldset>
         <legend>Stil</legend>
         <div class="choices"><label><input type="radio" name="style" value="neapolitan"><span>Napoletansk</span></label><label><input type="radio" name="style" value="pan"><span>Langpanne</span></label></div>
+        <p class="note" id="style-help"></p>
       </fieldset>
       <fieldset>
         <legend>Ovn</legend>
@@ -68,17 +59,23 @@
         <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Tykkelse">−</button><input type="number" id="gramsPerCm2" data-path="gramsPerCm2" min="0.3" max="0.8" step="any" data-by="0.05" inputmode="decimal" required><button type="button" data-step="1" aria-label="Mer: Tykkelse">+</button></div>
       </div>
       <div class="row">
+        <label for="flour">Mel<small>g til sammen</small></label>
+        <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Mel">−</button><input type="number" id="flour" data-path="flourGrams" min="50" max="5000" step="any" data-by="10" data-snap inputmode="numeric" required><button type="button" data-step="1" aria-label="Mer: Mel">+</button></div>
+      </div>
+      <button type="button" class="link" id="flour-reset"></button>
+      <div class="row">
         <label for="hydration">Hydrering<small>% vann av melet</small></label>
         <div class="stepper"><button type="button" data-step="-1" aria-label="Mindre: Hydrering">−</button><input type="number" id="hydration" data-path="hydration" min="50" max="85" step="any" data-by="1" inputmode="decimal" required><button type="button" data-step="1" aria-label="Mer: Hydrering">+</button></div>
       </div>
       <p class="note"><span id="hydration-note"></span> <button type="button" class="link" id="hydration-reset">Bruk forslaget</button></p>
     </section>
 
-    <section>
+    <section class="card">
       <h2>Deigen</h2>
       <fieldset>
         <legend>Metode</legend>
         <div class="choices"><label><input type="radio" name="method" value="noKnead"><span>Eltefri</span></label><label><input type="radio" name="method" value="hand"><span>For hånd</span></label><label><input type="radio" name="method" value="mixer"><span>Kjøkkenmaskin</span></label></div>
+        <p class="note" id="method-help"></p>
       </fieldset>
       <fieldset>
         <legend>Gjær</legend>
@@ -94,11 +91,12 @@
       </div>
     </section>
 
-    <section>
+    <section class="card">
       <h2>Hevingen</h2>
       <fieldset>
         <legend>Heving</legend>
         <div class="choices"><label><input type="radio" name="rise" value="short"><span>Kort</span></label><label><input type="radio" name="rise" value="long"><span>Lang</span></label><label><input type="radio" name="rise" value="cold"><span>Kald</span></label></div>
+        <p class="note" id="rise-help"></p>
       </fieldset>
       <p class="warning" id="warning" hidden>Eltefri deig trenger tid for å bli sterk nok. Velg lang eller kald heving.</p>
       <div class="row" data-show="short">
@@ -135,28 +133,50 @@
       </div>
     </section>
 
-    <section>
+  </div>
+
+  <div class="results">
+    <section class="card" data-show="baking" hidden>
+      <h2 id="bake-heading" tabindex="-1">Bakingen er i gang</h2>
+      <p id="bake-choices"></p>
+      <p class="next"><strong id="next-title"></strong> <span id="next-time"></span></p>
+      <button type="button" class="action secondary" id="bake-stop">Avslutt bakingen</button>
+    </section>
+    <section class="card">
       <h2>Bakeplanen</h2>
       <div class="row">
         <label for="start">Start</label>
         <input type="datetime-local" id="start" data-edge="start" required>
       </div>
-      <div class="row">
+      <div class="row" data-show="planning">
         <label for="bake">Klar til steking</label>
         <input type="datetime-local" id="bake" data-edge="bake" required>
       </div>
       <p class="warning" id="late" hidden></p>
-      <button type="button" class="link" id="plan-reset">Start på nytt fra nå</button>
+      <p class="warning" id="night" data-show="planning" hidden></p>
+      <div data-show="planning"><button type="button" class="link" id="plan-reset">Start på nytt fra nå</button></div>
       <ol id="steps"></ol>
-      <div class="measure">
+      <div class="measure" data-show="baking">
         <label for="measured">Målt deigtemperatur etter blanding<small id="expected"></small></label>
         <div><input type="number" id="measured" min="5" max="40" step="any" inputmode="decimal"> °C</div>
         <p id="adjusted" aria-live="polite"></p>
       </div>
     </section>
+    <section class="card">
+      <h2>Oppskriften</h2>
+      <table>
+        <caption id="summary"></caption>
+        <tbody id="ingredients"></tbody>
+      </table>
+      <p class="note" id="dilute"></p>
+    </section>
+    <div class="card" data-show="planning">
+      <button type="button" class="action" id="bake-start">Start bakingen</button>
+      <p class="note">Låser klokkeslettene og skjuler valgene til du avslutter.</p>
+    </div>
   </div>
 </main>
-<div class="bar" id="bar" aria-hidden="true"></div>
+<div class="bar" id="bar" data-show="planning" aria-hidden="true"></div>
 <script src="src/logic.js"></script>
 <script src="src/app.js"></script>
 </body>

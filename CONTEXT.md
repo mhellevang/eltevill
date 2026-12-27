@@ -78,6 +78,10 @@ _Unngå_: tidsplan, timeplan
 Enden av bakeplanen brukeren har valgt: start eller klar til steking. Den andre
 regnes ut. Uten anker starter planen nå.
 
+**Bakingen er i gang** (`baking`):
+Brukeren har trykket Start bakingen. Starttiden ligger fast, valgene er skjult,
+og planen varer til brukeren avslutter. Bare her kan deigtemperaturen måles.
+
 **Klar til steking**:
 Når første pizza kan i ovnen. Steketiden er ikke med, for pizzaer stekes gjerne
 etter tur.
