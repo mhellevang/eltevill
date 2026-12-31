@@ -4,5 +4,8 @@
   "description": "Kalkulator for pizzadeig, med eller uten elting.",
   "scripts": {
     "test": "node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.1"
   }
 }

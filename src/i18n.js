@@ -159,6 +159,14 @@
       'Form deigen etter {adjusted} i stedet for {planned}.',
       'Shape the dough after {adjusted} instead of {planned}.'
     ],
+    'measure.clampedWarm': [
+      'Deigen er varmere enn planen tåler, selv uten bulkheving. Kort ned etterhevingen eller stek snarest.',
+      'The dough is warmer than the schedule can absorb, even with no bulk rise. Shorten the final proof or bake as soon as you can.'
+    ],
+    'measure.clampedCool': [
+      'Deigen er kaldere enn planen tåler, selv med {adjusted} bulkheving. Hold den varm eller velg lengre heving.',
+      'The dough is colder than the schedule can absorb, even with {adjusted} of bulk rise. Keep it warm or choose a longer rise.'
+    ],
     'measure.tooWarm': ['Deigen er for varm, ikke elt mer.', 'The dough is too warm, stop kneading.'],
     'plan.late': [
       'Planen startet {when}. Er du ikke i gang, velg senere steking eller kortere heving.',

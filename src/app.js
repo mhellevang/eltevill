@@ -3,6 +3,7 @@
 (function () {
   const L = window.EltevillLogic;
   const I = window.EltevillI18n;
+  const P = window.EltevillPlantilstand;
   const Tema = window.EltevillTema;
   const LANG_KEY = 'eltevill-lang';
   const STORAGE_KEY = 'eltevill-state';
@@ -11,27 +12,19 @@
   const $$ = selector => [...document.querySelectorAll(selector)];
 
   const load = () => {
-    let saved = {};
+    let raw = null;
     try {
-      saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      raw = localStorage.getItem(STORAGE_KEY);
     } catch {}
-    return {
-      ...L.DEFAULTS, ...saved,
-      bulkHours: { ...L.DEFAULTS.bulkHours, ...saved.bulkHours },
-      proofHours: { ...L.DEFAULTS.proofHours, ...saved.proofHours }
-    };
+    return P.load(raw, Date.now()).state;
   };
   const save = () => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, P.serialize(state));
     } catch {}
   };
 
   const state = load();
-  if (!state.baking) {
-    state.measuredTempC = null;
-    if (state.anchor && L.bakePlan(state, Date.now()).bake < Date.now()) state.anchor = null;
-  }
 
   let lang;
   try {
@@ -167,9 +160,10 @@
     let text = '';
     if (measured != null) {
       const planned = L.risePhases(state)[0].hours;
-      const adjusted = L.actualPhases(state)[0].hours;
-      text = Math.abs(adjusted - planned) < 1 / 12
-        ? t('measure.keep')
+      const { hours: adjusted, clamped } = L.bulkAdjustment(state, measured);
+      text = clamped === 'tooWarm' ? t('measure.clampedWarm')
+        : clamped === 'tooCool' ? t('measure.clampedCool', { adjusted: duration(adjusted) })
+        : Math.abs(adjusted - planned) < 1 / 12 ? t('measure.keep')
         : t('measure.adjust', { adjusted: duration(adjusted), planned: duration(planned) });
       if (state.method !== 'noKnead' && measured > L.MAX_KNEADED_TEMP_C) text = `${t('measure.tooWarm')} ${text}`;
     }
@@ -239,7 +233,8 @@
       if (input !== document.activeElement) input.value = time(plan[input.dataset.edge]);
     });
     $$('[data-day]').forEach(select => renderDays(select, plan[select.dataset.day]));
-    $('#bake').disabled = $('[data-day="bake"]').disabled = state.baking;
+    // Starttiden ligger fast mens bakingen pågår.
+    $$('[data-edge], [data-day]').forEach(input => { input.disabled = state.baking; });
     const late = state.anchor?.edge === 'bake' && plan.start < Date.now();
     $('#late').hidden = !late;
     $('#late').textContent = late
@@ -336,13 +331,14 @@
         state.flourGrams = null;
       }
     } else if (target.dataset.edge) {
-      if (!target.checkValidity()) return;
+      if (state.baking || !target.checkValidity()) return;
       const edge = target.dataset.edge;
       // Har den andre enden bestemt dagen, skal bare klokkeslettet endres.
       const shown = Number($(`[data-day="${edge}"]`).value);
       const day = state.anchor && (state.baking || state.anchor.edge !== edge) ? shown : state.anchor?.day ?? null;
       state.anchor = { edge, day, time: L.anchorTime(state, edge, target.value, day, Date.now()) };
     } else if (target.dataset.day) {
+      if (state.baking) return;
       const edge = target.dataset.day;
       const day = Number(target.value);
       state.anchor = { edge, day, time: L.anchorTime(state, edge, $(`#${edge}`).value, day, Date.now()) };

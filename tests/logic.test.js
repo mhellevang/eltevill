@@ -3,9 +3,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const L = require('../src/logic.js');
+const P = require('../src/plantilstand.js');
 const yeastTable = require('./gjaertabell.js');
 
-const state = overrides => ({ ...L.DEFAULTS, ...overrides });
+const state = overrides => ({ ...P.defaults(), ...overrides });
 const near = (actual, expected, tolerance) =>
   assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} er ikke ${expected} ± ${tolerance}`);
 const withinFactor = (actual, expected, factor) =>
@@ -86,9 +87,20 @@ test('målt deigtemperatur justerer bulkhevingen', () => {
   for (const rise of ['short', 'long', 'cold']) {
     const s = state({ rise });
     near(L.adjustedBulkHours(s, L.expectedDoughTempC(s)), s.bulkHours[rise], 1e-6);
+    assert.equal(L.bulkAdjustment(s, L.expectedDoughTempC(s)).clamped, null);
     assert.ok(L.adjustedBulkHours(s, 26) < s.bulkHours[rise]);
     assert.ok(L.adjustedBulkHours(s, 20) > s.bulkHours[rise]);
   }
+});
+
+test('målt deigtemperatur varsler når budsjettet ikke kan nås', () => {
+  const s = state({ rise: 'short' });
+  const warm = L.bulkAdjustment(s, 35);
+  assert.equal(warm.clamped, 'tooWarm');
+  assert.equal(warm.hours, 0);
+  const normal = L.bulkAdjustment(s, 24);
+  assert.equal(normal.clamped, null);
+  assert.ok(normal.hours > 0);
 });
 
 const HOUR = 60 * 60 * 1000;

@@ -51,30 +51,6 @@
     }
   };
 
-  const DEFAULTS = {
-    style: 'neapolitan',
-    method: 'mixer',
-    rise: 'long',
-    count: 4,
-    ballGrams: 250,
-    panLengthCm: 40,
-    panWidthCm: 30,
-    gramsPerCm2: 0.5,
-    hydration: null,
-    flourGrams: null,
-    leaven: 'dry',
-    roomTempC: 21,
-    waterTempC: 14,
-    fridgeTempC: 6,
-    bulkHours: { short: 4, long: 20, cold: 1 },
-    proofHours: { short: 2, long: 4 },
-    coldHours: 48,
-    temperHours: 4,
-    measuredTempC: null,
-    anchor: null,
-    baking: false
-  };
-
   function fermentationFactor(tempC) {
     return Math.exp(TEMP_SENSITIVITY * (tempC - REF_TEMP));
   }
@@ -130,19 +106,28 @@
   }
 
   // Gjæren er allerede i deigen når temperaturen måles, så det er bulkhevingen
-  // som må endres for å treffe det planlagte hevebudsjettet.
-  function adjustedBulkHours(state, measuredTempC) {
+  // som må endres for å treffe det planlagte hevebudsjettet. clamped sier om
+  // målet ligger utenfor det som kan justeres: «tooWarm» når selv null bulk er
+  // over budsjettet, «tooCool» når selv øvre grense er under.
+  function bulkAdjustment(state, measuredTempC) {
     const phases = risePhases(state);
     const budget = effectiveHours(phases, expectedDoughTempC(state));
     const withBulk = hours => effectiveHours([{ ...phases[0], hours }, ...phases.slice(1)], measuredTempC);
+    const high = phases[0].hours * 3 + 24;
+    if (withBulk(0) >= budget) return { hours: 0, clamped: 'tooWarm' };
+    if (withBulk(high) < budget) return { hours: high, clamped: 'tooCool' };
     let low = 0;
-    let high = phases[0].hours * 3 + 24;
+    let upper = high;
     for (let i = 0; i < 50; i++) {
-      const mid = (low + high) / 2;
+      const mid = (low + upper) / 2;
       if (withBulk(mid) < budget) low = mid;
-      else high = mid;
+      else upper = mid;
     }
-    return high;
+    return { hours: upper, clamped: null };
+  }
+
+  function adjustedBulkHours(state, measuredTempC) {
+    return bulkAdjustment(state, measuredTempC).hours;
   }
 
   function actualPhases(state) {
@@ -217,9 +202,9 @@
   }
 
   const api = {
-    DEFAULTS, MAX_KNEADED_TEMP_C, EXPECTED_KNEADED_TEMP_C,
+    MAX_KNEADED_TEMP_C, EXPECTED_KNEADED_TEMP_C,
     STYLES, fermentationFactor, yeastPct, mixedDoughTempC, expectedDoughTempC,
-    risePhases, actualPhases, effectiveHours, adjustedBulkHours, anchorTime, bakePlan, doughGrams, computeRecipe, warnings
+    risePhases, actualPhases, effectiveHours, bulkAdjustment, adjustedBulkHours, anchorTime, bakePlan, doughGrams, computeRecipe, warnings
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

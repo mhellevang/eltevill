@@ -5,6 +5,7 @@ Pizzadeig, med eller uten elting. Søsterapp til Eltefritt.
 Åpne `index.html` i en nettleser. Ingen byggesteg.
 
 - `src/logic.js`: beregningsmodellen
+- `src/plantilstand.js`: gyldige områder og standardverdier, validering og gjenoppretting av lagret tilstand
 - `src/app.js`: grensesnittet
 - `src/i18n.js`: alle tekster, på norsk og engelsk
 - `src/tema.js`: lyst, mørkt eller automatisk tema
@@ -12,8 +13,11 @@ Pizzadeig, med eller uten elting. Søsterapp til Eltefritt.
 - `src/eltevill.css`: farger og layout
 
 ```
+npm install
 npm test
 ```
+
+Testene dekker beregningene, tilstanden og DOM-en (jsdom laster `index.html`).
 
 ## Modellen
 
@@ -25,6 +29,8 @@ Ferskgjær       = tørrgjær × 3
 ```
 
 Deigtemperaturen glir mot omgivelsene gjennom fasene (Newtons avkjøling).
+Målt deigtemperatur justerer bulkhevingen; kan ikke budsjettet nås selv med
+null eller maksimal bulkheving, sier appen fra i stedet for å skjule det.
 
 ## Kilder
 
@@ -49,5 +55,5 @@ Deigtemperaturen glir mot omgivelsene gjennom fasene (Newtons avkjøling).
 - **Lang heving.** Oonis oppskrift har 0,058 % tørrgjær, modellen gir 0,034 %.
 - **Avkjølingstakten** er overtatt fra Eltefritt, og er et anslag for brøddeig.
   Små emner kjøles raskere.
-- **Uten kilde:** tiden til blanding og elting i bakeplanen, steking i vanlig stekeovn, langpanne på stål, hydrering i
+- **Uten kilde:** tiden til blanding og elting i bakeplanen, steking i vanlig stekeovn, hydrering i
   langpanne og standardtidene for kort heving.
